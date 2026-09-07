@@ -1,0 +1,440 @@
+.navbar-container {
+  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  background-color: var(--color-white);
+  font-family: var(--font-family);
+}
+
+.navbar-container.mobile-menu-active {
+  z-index: 1010;
+}
+
+.top-nav {
+  background-color: #303030;
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 40px;
+  height: 40px;
+  font-size: 13px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 500;
+}
+
+.top-nav-segments {
+  display: flex;
+  height: 100%;
+}
+
+.segment-link {
+  color: #ffffff;
+  text-decoration: none;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  font-weight: 500;
+  opacity: 0.8;
+  transition: opacity 0.2s;
+}
+
+.segment-link:hover {
+  opacity: 1;
+  color: #1ED760; /* Verde estilo Spotify/Tenpo (cumple WCAG) */
+}
+
+.segment-link.active {
+  opacity: 1;
+}
+
+.segment-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 16px;
+  right: 16px;
+  height: 3px;
+  background-color: #029E47; /* Verde resaltado activo */
+  border-top-left-radius: 2px;
+  border-top-right-radius: 2px;
+}
+
+.top-nav-help {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 500;
+  opacity: 0.9;
+  transition: color 0.2s, opacity 0.2s;
+}
+.top-nav-help:hover {
+  opacity: 1;
+  color: #1ED760;
+}
+
+.main-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 160px;
+  height: 84px; /* Aumentado para acomodar un logo más grande */
+  background-color: #ffffff;
+  font-family: 'Nunito', sans-serif;
+  /* Fondo con sutil degradado que emula la imagen */
+  background-image: radial-gradient(circle at right 30%, rgba(232,245,238,0.4) 0%, rgba(255,255,255,0) 40%);
+}
+
+.main-nav-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.nav-brand-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.nav-logo {
+  height: 64px; /* Agrandado significativamente a petición del usuario */
+  width: auto;
+  object-fit: contain;
+}
+
+.main-nav-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 48px;
+  flex: 1;
+}
+
+.main-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+.main-link {
+  color: #444; /* Gris oscuro para enlaces */
+  font-weight: 400; /* Regular */
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: color 0.2s, font-weight 0.2s;
+}
+
+.main-link:hover {
+  color: #029E47;
+}
+
+.main-link.active {
+  color: #029E47;
+  font-weight: 600; /* Semibold */
+}
+
+.main-link .chevron-down {
+  width: 12px;
+  height: 12px;
+  stroke: #029E47; /* Chevron verde como en la imagen */
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.crear-cuenta-link {
+  color: #444;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.crear-cuenta-link:hover {
+  color: #029E47;
+}
+
+.btn-ingresar {
+  background-color: #029E47; /* Verde brillante */
+  color: #ffffff;
+  padding: 10px 42px; /* Más ancho horizontalmente */
+  border-radius: 9999px; /* Bordes totalmente redondeados tipo píldora */
+  font-weight: 700; /* Texto con más peso / negrita */
+  font-size: 14px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-ingresar:hover {
+  background-color: #02853c;
+}
+
+.hamburger-btn {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  color: #333333;
+  transition: color 0.2s;
+  align-items: center;
+  justify-content: center;
+}
+
+.hamburger-btn:hover {
+  color: #029E47;
+}
+
+/* Mobile Menu Drawer Styles */
+.mobile-menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.4);
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.mobile-menu-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.mobile-menu-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 80%;
+  max-width: 320px;
+  height: 100%;
+  background-color: #ffffff;
+  box-shadow: -5px 0 25px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mobile-menu-overlay.open .mobile-menu-drawer {
+  transform: translateX(0);
+}
+
+.mobile-menu-header {
+  padding: 20px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.mobile-menu-logo {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+}
+
+.mobile-menu-close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  color: #333333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s;
+}
+
+.mobile-menu-close-btn:hover {
+  color: #029E47;
+}
+
+.mobile-menu-content {
+  flex: 1;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.mobile-menu-links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mobile-menu-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  background-color: #fcfcfc;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  color: #333333;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 500;
+  font-size: 15px;
+  text-decoration: none;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.mobile-menu-link:hover {
+  background-color: #f5fcf8;
+  border-color: #d2edd9;
+  color: #029E47;
+}
+
+.mobile-menu-link .chevron-right {
+  width: 16px;
+  height: 16px;
+  stroke: #cccccc;
+  transition: stroke 0.2s;
+}
+
+.mobile-menu-link:hover .chevron-right {
+  stroke: #029E47;
+}
+
+.mobile-menu-divider {
+  height: 1px;
+  background-color: #eeeeee;
+  margin: 24px 0;
+}
+
+.mobile-menu-help {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  color: #555555;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.mobile-menu-help:hover {
+  color: #029E47;
+}
+
+.mobile-menu-help svg {
+  stroke: #029E47;
+}
+
+.mobile-menu-actions {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 0;
+}
+
+.mobile-btn-ingresar {
+  background-color: #029E47;
+  color: #ffffff;
+  padding: 14px;
+  border-radius: 9999px; /* Bordes totalmente redondeados tipo píldora */
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700; /* Texto con más peso / negrita */
+  font-size: 15px;
+  border: none;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.2s;
+  width: 100%;
+}
+
+.mobile-btn-ingresar:hover {
+  background-color: #02853c;
+}
+
+.mobile-crear-cuenta-link {
+  color: #555555;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 500;
+  font-size: 15px;
+  text-decoration: none;
+  text-align: center;
+  padding: 10px;
+  transition: color 0.2s;
+}
+
+.mobile-crear-cuenta-link:hover {
+  color: #029E47;
+}
+
+@media (max-width: 1024px) {
+  .main-nav-right {
+    gap: 20px;
+  }
+  .main-links {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .top-nav {
+    display: flex;
+    background-color: #000000;
+    height: auto;
+    padding: 8px 4px;
+    justify-content: center;
+  }
+  .top-nav-segments {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .segment-link {
+    padding: 6px 4px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .segment-link.active::after {
+    left: 4px;
+    right: 4px;
+  }
+  .top-nav-help {
+    display: none;
+  }
+  .main-nav {
+    padding: 0 20px;
+  }
+  .nav-actions {
+    display: none;
+  }
+  .hamburger-btn {
+    display: flex;
+  }
+}
+
+/* Desktop overrides for Navbar buttons to have a border-radius of 6px */
+@media (min-width: 769px) {
+  .btn-ingresar {
+    border-radius: 6px !important;
+  }
+  .nav-profile-active {
+    border-radius: 6px !important;
+  }
+}
+
