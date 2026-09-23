@@ -1,4 +1,4 @@
-﻿.recom-section {
+.recom-section {
   background-color: #ffffff;
   padding: 0;
   max-width: 100%;
@@ -106,7 +106,7 @@
   color: var(--starken-green);
   background-color: transparent;
   padding: 8px 22px;
-  border-radius: var(--radius-pill);
+  border-radius: 7px;
   font-family: var(--font-body);
   font-weight: 700;
   font-size: 13px;

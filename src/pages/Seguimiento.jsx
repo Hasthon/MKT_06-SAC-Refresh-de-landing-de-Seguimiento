@@ -376,41 +376,8 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
       };
     }
 
-    // Prefixes 6661, 6662, 6663, 6664 (Incidencias específicas)
+    // Prefixes 6662, 6663, 6664 (Incidencias específicas en reparto)
     const prefix4 = ofNumber.substring(0, 4);
-
-    // Incidencia 6661: Dirección incorrecta (Paso 0: Solicitud de envío creada)
-    if (prefix4 === '6661') {
-      return {
-        ofNumber: ofNumber,
-        status: 'incidencia',
-        hasIncident: true,
-        incidentType: 'direccion_incorrecta',
-        incidentStepIndex: 0, // 'Solicitud de Envío Creado'
-        statusMessage: 'Envío con incidencia en solicitud',
-        destination: 'PUERTO MONTT',
-        deliveryInfo: 'Presenta inconveniente por dirección incorrecta o incompleta en la solicitud.',
-        deliveryAddress: 'Calle Los Alerces S/N (Sin número) - Puerto Montt',
-        origin: 'Santiago',
-        destinationCommune: 'Puerto Montt',
-        paymentType: 'Online',
-        paymentStatus: isPaid ? 'Pagado' : 'Por pagar',
-        emisor: { firstName: 'Iván', lastName: 'González' },
-        destinatario: { firstName: 'María', lastName: 'Gómez' },
-        activeStep: 0, // Solicitud de envío creada
-        timeline: [
-          {
-            date: getFormattedDate(0),
-            events: [
-              { time: '09:15', description: 'Incidencia en solicitud: Dirección incorrecta o incompleta.', isIncident: true, hasEvidence: false },
-              { time: '08:30', description: 'Solicitud de envío creada' }
-            ]
-          }
-        ],
-        evidence: null,
-        incidentEvidence: null
-      };
-    }
 
     // Incidencia 6662: No se ubica al destinatario (Paso 4: En reparto, con botón de evidencia)
     if (prefix4 === '6662') {
@@ -458,7 +425,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
           type: 'No se ubica al destinatario',
           time: '11:45',
           date: getFormattedDate(0),
-          driverComment: 'Se acudió a la dirección registrada en la orden. Al consultar en el frontis del inmueble y con vecinos colindantes, manifiestan que no conocen al destinatario en el lugar. Se intentó contacto telefónico sin respuesta.',
+          driverSelection: 'No se ubica al destinatario en el domicilio',
           photoUrl: '/evidencia-incidencia-6662.jpg'
         }
       };
@@ -556,45 +523,13 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
           type: 'Sin moradores',
           time: '11:30',
           date: getFormattedDate(0),
-          driverComment: 'Se acudió al domicilio en horario de reparto habitual. Se tocó timbre y puerta en reiteradas oportunidades durante varios minutos sin obtener respuesta. No se aprecian personas en el inmueble.',
+          driverSelection: 'Sin moradores en el domicilio de entrega',
           photoUrl: '/evidencia-incidencia-6664.jpg'
         }
       };
     }
 
-    // Prefix 666 genérico (fallback a dirección incorrecta 6661)
-    if (prefix === '666') {
-      return {
-        ofNumber: ofNumber,
-        status: 'incidencia',
-        hasIncident: true,
-        incidentType: 'direccion_incorrecta',
-        incidentStepIndex: 0,
-        statusMessage: 'Envío con incidencia en solicitud',
-        destination: 'PUERTO MONTT',
-        deliveryInfo: 'Presenta inconveniente por dirección incorrecta o incompleta en la solicitud.',
-        deliveryAddress: 'Calle Los Alerces S/N (Sin número) - Puerto Montt',
-        origin: 'Santiago',
-        destinationCommune: 'Puerto Montt',
-        paymentType: 'Online',
-        paymentStatus: isPaid ? 'Pagado' : 'Por pagar',
-        emisor: { firstName: 'Iván', lastName: 'González' },
-        destinatario: { firstName: 'María', lastName: 'Gómez' },
-        activeStep: 0,
-        timeline: [
-          {
-            date: getFormattedDate(0),
-            events: [
-              { time: '09:15', description: 'Incidencia en solicitud: Dirección incorrecta o incompleta.', isIncident: true, hasEvidence: false },
-              { time: '08:30', description: 'Solicitud de envío creada' }
-            ]
-          }
-        ],
-        evidence: null,
-        incidentEvidence: null
-      };
-    }
-    
+
     // Exact screenshot data for number 222583926
     if (ofNumber === '222583926') {
       return {
@@ -681,13 +616,13 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
 
   // Stepper steps configuration
   const steps = trackingData?.isSucursalDelivery ? [
-    { label: 'Solicitud de Envío Creado', icon: 'create' },
+    { label: 'Solicitud de envío creado', icon: 'create' },
     { label: 'Recibido por Starken', icon: 'received' },
     { label: 'En tránsito', icon: 'transit' },
     { label: 'En sucursal destino', icon: 'shop', sublabel: 'listo para retirar' },
     { label: 'Entregado', icon: 'delivered' }
   ] : [
-    { label: 'Solicitud de Envío Creado', icon: 'create' },
+    { label: 'Solicitud de envío creado', icon: 'create' },
     { label: 'Recibido por Starken', icon: 'received' },
     { label: 'En tránsito', icon: 'transit' },
     { label: 'En sucursal destino', icon: 'shop' },
@@ -1137,7 +1072,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
 
                     {/* Cerrar Button */}
                     <button 
-                      className={`flex-1 ${trackingData.hasIncident ? 'bg-[#D97706] hover:bg-[#B45309]' : 'bg-primary hover:bg-primary-hover'} text-white py-2.5 px-5 rounded-full text-[13px] font-semibold transition-colors duration-200 text-center border-none cursor-pointer`}
+                      className="flex-1 bg-primary hover:bg-primary-hover text-white py-2.5 px-5 rounded-full text-[13px] font-semibold transition-colors duration-200 text-center border-none cursor-pointer"
                       onClick={() => setShowStatusInfoModal(false)}
                     >
                       Cerrar
@@ -1276,7 +1211,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                           <span>{step.label}</span>
                           {isIncidentStep ? (
                             <span className="text-[10px] font-bold mt-0.5 md:text-center text-left text-[#D97706]">
-                              Con Incidencia
+                              Con incidencia
                             </span>
                           ) : step.sublabel && (
                             <span className={`text-[10px] font-bold mt-0.5 md:text-center text-left ${
@@ -1407,6 +1342,75 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                   </div>
                 )}
               </div>
+            </div>
+
+            {/* Promo & Auth Action Banners (Positioned between Seguimiento and Datos de tu orden de flete) */}
+            <div className={`grid grid-cols-1 ${!isLoggedIn ? 'md:grid-cols-2' : 'grid-cols-1'} gap-6 w-full items-stretch`}>
+              {/* Left Card: Starken Brand & Campaign Banner */}
+              <div className="relative overflow-hidden rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] bg-[#00964E] text-white flex items-center min-h-[95px] md:min-h-[105px] px-4 md:px-5 py-3 transition-all duration-300">
+                {/* Full-height background image on the right, seamlessly masked on the left so there is no edge cut */}
+                <div className={`absolute right-0 top-0 bottom-0 h-full ${isLoggedIn ? 'w-[60%] sm:w-[50%] md:w-[42%]' : 'w-[68%] sm:w-[62%] md:w-[58%]'} overflow-hidden pointer-events-none select-none flex items-center justify-end`}>
+                  <img 
+                    src="/banner-campana-starken.jpg" 
+                    alt="Starken - Tu forma de enviar" 
+                    className="h-full w-full object-cover object-right"
+                    style={{
+                      WebkitMaskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.5) 15%, black 35%, black 100%)',
+                      maskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.5) 15%, black 35%, black 100%)'
+                    }}
+                  />
+                </div>
+
+                {/* Left Text Content */}
+                <div className={`flex flex-col justify-center z-10 max-w-[52%] sm:max-w-[55%] ${isLoggedIn ? 'md:max-w-[65%]' : 'md:max-w-[50%]'} relative`}>
+                  <div className="flex items-center gap-2 mb-1 flex-wrap">
+                    <span className="font-din text-base md:text-lg font-extrabold tracking-wide uppercase text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
+                      Starken
+                    </span>
+                    <span className="bg-white/20 text-[10.5px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm tracking-wide text-white border border-white/20 shadow-sm">
+                      Tu forma de enviar
+                    </span>
+                  </div>
+                  <p className="text-[12px] md:text-[13px] text-white font-medium m-0 leading-tight drop-shadow-[0_1px_3px_rgba(0,0,0,0.35)]">
+                    {isLoggedIn 
+                      ? 'Envíos rápidos, seguros y a todo Chile con la mayor cobertura y seguimiento en tiempo real.'
+                      : 'Llega más lejos con la red de envíos más confiable y moderna de Chile.'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Right Card: Login invitation banner for invoice & details (ONLY when !isLoggedIn) */}
+              {!isLoggedIn && (
+                <div className="bg-white rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] p-3.5 md:p-4 flex items-center justify-between gap-3 min-h-[95px] md:min-h-[105px] w-full box-border hover:border-primary/30 transition-all duration-300">
+                  <div className="flex items-center gap-3 md:gap-3.5 min-w-0">
+                    <img 
+                      src="/icono-3d-documento.jpg" 
+                      alt="Boleta y detalles del envío" 
+                      className="w-14 h-14 md:w-16 md:h-16 shrink-0 object-contain drop-shadow-sm select-none mix-blend-multiply"
+                    />
+                    <div className="flex flex-col justify-center min-w-0">
+                      <h4 className="font-din text-[13.5px] md:text-[14.5px] font-bold text-[#303030] m-0 truncate">
+                        Revisa tu boleta y detalles
+                      </h4>
+                      <p className="text-[11.5px] md:text-[12px] text-[#666666] font-medium m-0 leading-snug line-clamp-2">
+                        Inicia sesión para revisar tu boleta y el detalle completo de tu envío.
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => navigate('/login', { state: { from: location.pathname + location.search } })}
+                    className="bg-primary hover:bg-primary-hover active:scale-95 text-white font-bold text-[12px] md:text-[13px] px-3.5 md:px-4 py-2 md:py-2.5 rounded-[7px] transition-all duration-200 shadow-[0_2px_8px_rgba(2,158,71,0.25)] flex items-center gap-1.5 shrink-0 border-none cursor-pointer"
+                    title="Iniciar sesión en Starken"
+                  >
+                    <span>Iniciar sesión</span>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 12h14"></path>
+                      <path d="m12 5 7 7-7 7"></path>
+                    </svg>
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Flete Card Info & Actions combined */}
@@ -1659,23 +1663,31 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                 </div>
               </div>
 
-              {/* Driver Statement Box */}
-              <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 flex flex-col gap-1.5">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#B45309]">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                  </svg>
-                  <span>Declaración del Repartidor</span>
+              {/* Driver Indication Card (Selected option from driver app) */}
+              <div className="bg-[#FAF8F5] border border-[#EADBCC] rounded-xl p-3.5 flex flex-col gap-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#303030]">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#D97706" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="8.5" cy="7" r="4"></circle>
+                      <polyline points="17 11 19 13 23 9"></polyline>
+                    </svg>
+                    <span>Indicación del repartidor</span>
+                  </div>
+                  <span className="text-[10px] font-semibold text-[#78716C] bg-white border border-[#E7E5E4] px-2 py-0.5 rounded-md">
+                    Opción preseleccionada
+                  </span>
                 </div>
-                <p className="text-[12px] sm:text-[12.5px] leading-relaxed text-[#4e5250] m-0 italic">
-                  "{trackingData.incidentEvidence.driverComment}"
-                </p>
+                <div className="flex items-center gap-2 bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-xs font-semibold text-[#1F2937] shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                  <span className="w-2 h-2 rounded-full bg-[#029E47] shrink-0"></span>
+                  <span>{trackingData.incidentEvidence.driverSelection || trackingData.incidentEvidence.driverComment || trackingData.incidentEvidence.type}</span>
+                </div>
               </div>
 
               {/* Close Button */}
               <div className="flex justify-end mt-1">
                 <button
-                  className="w-full bg-[#D97706] hover:bg-[#B45309] text-white py-2.5 px-6 rounded-full text-[13px] font-bold transition-all duration-200 cursor-pointer border-none shadow-sm active:scale-98 text-center"
+                  className="w-full bg-[#029E47] hover:bg-[#017836] text-white py-2.5 px-6 rounded-full text-[13px] font-bold transition-all duration-200 cursor-pointer border-none shadow-sm active:scale-98 text-center"
                   onClick={() => setShowIncidentEvidenceModal(false)}
                 >
                   Cerrar

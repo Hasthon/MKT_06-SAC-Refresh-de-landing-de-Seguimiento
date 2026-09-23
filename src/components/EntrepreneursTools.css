@@ -1,4 +1,4 @@
-﻿.entrepreneurs-section {
+.entrepreneurs-section {
   padding: 40px 160px 80px 160px;
   max-width: 100%;
   box-sizing: border-box;
@@ -10,13 +10,13 @@
   font-family: var(--font-title);
   font-size: 28px;
   color: var(--starken-text-dark);
-  margin-bottom: 35px;
+  margin-bottom: 30px;
   font-weight: 700;
-  margin-left: 10px;
+  margin-left: 0;
 }
 
 .entrepreneurs-title span {
-  color: var(--starken-purple);
+  color: #3e1b6b;
 }
 
 /* BANNER PRINCIPAL */
@@ -28,9 +28,9 @@
 }
 
 .ep-banner {
-  border-radius: 16px;
+  border-radius: 18px;
   display: flex;
-  height: 245px;
+  height: 225px;
   position: relative;
   overflow: visible;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
@@ -42,19 +42,13 @@
 }
 
 .ep-banner-sp {
-  background: linear-gradient(135deg, #7c589e, #8f68b3);
-  box-shadow: 0 12px 30px rgba(124, 88, 158, 0.25);
+  background: #8258a2;
+  box-shadow: 0 12px 30px rgba(74, 37, 105, 0.2);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 40px;
+  padding: 0 50px;
   box-sizing: border-box;
-}
-
-.ep-banner-mp {
-  background: linear-gradient(135deg, #0F0330 0%, #2D0F6B 50%, #5B21B6 100%);
-  box-shadow: 0 12px 30px rgba(28, 7, 82, 0.3);
-  border: 1px solid rgba(167, 139, 250, 0.15);
 }
 
 .ep-banner-left {
@@ -77,43 +71,44 @@
 }
 
 .ep-banner-left-content {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
   text-align: left;
-  padding-left: 20px;
+  padding-left: 0;
   box-sizing: border-box;
-  z-index: 1;
+  z-index: 2;
 }
 
 .ep-banner-left-content .ep-logo {
-  height: 48px;
+  height: 44px;
   object-fit: contain;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   width: fit-content;
 }
 
 .ep-banner-left-content .ep-banner-title {
   color: #ffffff;
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 700;
   margin: 0 0 8px 0;
-  line-height: 1.3;
+  line-height: 1.25;
   max-width: 450px;
 }
 
 .ep-banner-left-content .ep-banner-title span {
-  color: #3e2259;
+  color: #381557;
+  font-weight: 800;
 }
 
 .ep-banner-left-content .ep-banner-desc {
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 13px;
-  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13.5px;
+  line-height: 1.45;
   margin: 0;
-  max-width: 400px;
+  max-width: 380px;
 }
 
 .ep-banner-middle-action {
@@ -121,22 +116,22 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 0 20px;
-  z-index: 1;
+  padding: 0 30px;
+  z-index: 2;
 }
 
 .ep-banner-middle-action .ep-btn-orange {
   background-color: #ff8400;
   color: #ffffff;
   border: none;
-  padding: 10px 22px;
-  border-radius: 20px;
-  font-weight: 600;
-  font-size: 13px;
+  padding: 13px 28px;
+  border-radius: 7px;
+  font-weight: 700;
+  font-size: 13.5px;
   cursor: pointer;
   transition: transform 0.2s, background-color 0.2s;
   width: fit-content;
-  box-shadow: 0 4px 15px rgba(255, 132, 0, 0.3);
+  box-shadow: 0 4px 15px rgba(255, 132, 0, 0.35);
   white-space: nowrap;
 }
 
@@ -146,29 +141,30 @@
 }
 
 .ep-sp-right {
-  flex: 1 1 0 !important;
+  flex: 0 0 250px !important;
   height: 100%;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  overflow: visible;
 }
 
 .ep-sp-right .ep-banner-img {
   position: absolute !important;
   bottom: 0 !important;
-  right: 0 !important;
+  right: 15px !important;
   left: auto !important;
-  height: 125% !important;
+  height: 122% !important;
   max-height: none !important;
   max-width: none !important;
   object-fit: contain;
-  z-index: 2;
-  transform: scaleX(-1) !important;
+  z-index: 3;
+  transform: none !important;
 }
 
 .ep-logo {
-  height: 48px;
+  height: 44px;
   object-fit: contain;
   margin-bottom: 12px;
   width: fit-content;
@@ -189,7 +185,7 @@
 
 .ep-banner-title {
   color: #ffffff;
-  font-size: 24px;
+  font-size: 21px;
   font-weight: 700;
   margin: 0 0 8px 0;
   line-height: 1.3;
@@ -197,19 +193,13 @@
 }
 
 .ep-banner-sp .ep-banner-title span {
-  color: #3e2259;
-}
-
-.ep-banner-mp .ep-banner-title span {
-  background: linear-gradient(90deg, #FCD34D, #FB923C);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #381557;
   font-weight: 800;
 }
 
 .ep-banner-desc {
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13.5px;
   line-height: 1.5;
   margin: 0 0 16px 0;
   max-width: 500px;
@@ -219,13 +209,14 @@
   background-color: #ff8400;
   color: #ffffff;
   border: none;
-  padding: 10px 22px;
-  border-radius: 20px;
-  font-weight: 600;
-  font-size: 13px;
+  padding: 13px 28px;
+  border-radius: 7px;
+  font-weight: 700;
+  font-size: 13.5px;
   cursor: pointer;
   transition: transform 0.2s, background-color 0.2s;
   width: fit-content;
+  box-shadow: 0 4px 15px rgba(255, 132, 0, 0.35);
 }
 
 .ep-btn-orange:hover {
@@ -237,8 +228,8 @@
   background-color: #EA580C;
   color: #ffffff;
   border: none;
-  padding: 10px 22px;
-  border-radius: 20px;
+  padding: 12px 24px;
+  border-radius: 7px;
   font-weight: 600;
   font-size: 13px;
   cursor: pointer;
@@ -388,7 +379,7 @@
   color: #ffffff;
   border: none;
   padding: 10px 24px;
-  border-radius: var(--radius-pill);
+  border-radius: 7px;
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 14px;

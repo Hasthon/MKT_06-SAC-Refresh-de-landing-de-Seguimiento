@@ -1,4 +1,4 @@
-﻿.como-enviar-section {
+.como-enviar-section {
   padding: 60px 160px 40px 160px;
   background-color: #ffffff;
   font-family: var(--font-body);
@@ -139,7 +139,7 @@
   background-color: transparent;
   color: var(--starken-green);
   border: 2px solid var(--starken-green);
-  border-radius: var(--radius-pill);
+  border-radius: 7px;
   padding: 8px 20px;
   font-family: var(--font-body);
   font-size: 13px;

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import './EntrepreneursTools.css';
 
@@ -37,7 +37,7 @@ const EntrepreneursTools = () => {
             <img src="/logo-sp.png" alt="Somos Partner" className="ep-logo" />
             <h3 className="ep-banner-title">
               Inscríbete y accede a<br />
-              <strong><span>todos</span> nuestros <span>beneficios</span></strong>
+              <span>todos nuestros beneficios</span>
             </h3>
             <p className="ep-banner-desc">
               Integra plugins en tu e-commerce y mejora la experiencia de tus envíos.

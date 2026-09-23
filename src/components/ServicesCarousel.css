@@ -1,4 +1,4 @@
-﻿.services-section {
+.services-section {
   padding: 40px 160px;
   max-width: 100%;
   box-sizing: border-box;
@@ -216,7 +216,7 @@
   color: var(--starken-green);
   border: 2px solid var(--starken-green);
   padding: 12px 32px;
-  border-radius: var(--radius-pill);
+  border-radius: 7px;
   font-family: var(--font-body);
   font-weight: 700;
   font-size: 14px;

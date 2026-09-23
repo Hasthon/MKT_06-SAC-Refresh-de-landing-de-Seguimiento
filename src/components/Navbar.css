@@ -170,7 +170,7 @@
   background-color: #029E47; /* Verde brillante */
   color: #ffffff;
   padding: 10px 42px; /* Más ancho horizontalmente */
-  border-radius: 9999px; /* Bordes totalmente redondeados tipo píldora */
+  border-radius: 7px;
   font-weight: 700; /* Texto con más peso / negrita */
   font-size: 14px;
   border: none;
@@ -352,7 +352,7 @@
   background-color: #029E47;
   color: #ffffff;
   padding: 14px;
-  border-radius: 9999px; /* Bordes totalmente redondeados tipo píldora */
+  border-radius: 7px;
   font-family: 'Nunito', sans-serif;
   font-weight: 700; /* Texto con más peso / negrita */
   font-size: 15px;
@@ -428,13 +428,13 @@
   }
 }
 
-/* Desktop overrides for Navbar buttons to have a border-radius of 6px */
+/* Desktop overrides for Navbar buttons to have a border-radius of 7px */
 @media (min-width: 769px) {
   .btn-ingresar {
-    border-radius: 6px !important;
+    border-radius: 7px !important;
   }
   .nav-profile-active {
-    border-radius: 6px !important;
+    border-radius: 7px !important;
   }
 }
 
