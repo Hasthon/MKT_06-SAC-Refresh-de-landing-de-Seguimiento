@@ -27,6 +27,23 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
   const [showDownloadNotification, setShowDownloadNotification] = useState(false);
   const [paymentsPaid, setPaymentsPaid] = useState({});
   const [isRedirectingToPayment, setIsRedirectingToPayment] = useState(false);
+  const statusCardRef = useRef(null);
+
+  const scrollToStatusOnMobile = () => {
+    if (window.innerWidth < 768) {
+      setTimeout(() => {
+        if (statusCardRef.current) {
+          const navbar = document.querySelector('.navbar-container');
+          const navbarHeight = navbar ? navbar.offsetHeight : 0;
+          const elementTop = statusCardRef.current.getBoundingClientRect().top + window.scrollY;
+          window.scrollTo({
+            top: Math.max(0, elementTop - navbarHeight - 16),
+            behavior: 'smooth'
+          });
+        }
+      }, 100);
+    }
+  };
 
   const handleCopyOf = (text) => {
     navigator.clipboard.writeText(text);
@@ -56,9 +73,12 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
     setActiveOf(ofParam);
   }, [location.search]);
 
-  // Keep timeline accordion collapsed by default
+  // Keep timeline accordion collapsed by default and scroll to status on mobile
   useEffect(() => {
     setIsTimelineExpanded(false);
+    if (activeOf) {
+      scrollToStatusOnMobile();
+    }
   }, [activeOf]);
 
 
@@ -163,10 +183,14 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
   const handleSearch = (e) => {
     if (e) e.preventDefault();
     if (trackingInput.trim()) {
+      if (window.innerWidth < 768 && document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
       setActiveOf(trackingInput.trim());
       if (!isInsideDashboard) {
         navigate(`/seguimiento?of=${trackingInput.trim()}`);
       }
+      scrollToStatusOnMobile();
     }
   };
 
@@ -890,8 +914,8 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
 
   return (
     <div 
-      className={`seguimiento-wrapper ${themeClass} bg-[#fafafa] flex-1 pb-8 md:pb-10 font-nunito text-[#2b2e2c] w-full flex flex-col`} 
-      style={isInsideDashboard ? { minHeight: 'auto', background: 'transparent', padding: '0 0 40px 0' } : undefined}
+      className="seguimiento-wrapper bg-[#fafafa] flex-1 pb-8 md:pb-10 font-nunito text-[#303030] w-full flex flex-col" 
+      style={{ '--primary-color': '#009D4E', '--primary-hover': '#008542', '--primary-light': '#e6f7ed', ...(isInsideDashboard ? { minHeight: 'auto', background: 'transparent', padding: '0 0 40px 0' } : {}) }}
     >
       <div 
         className="max-w-[1200px] w-full mx-auto px-5 pt-5 pb-5 md:pt-10 md:pb-6 flex flex-col gap-6 box-border" 
@@ -900,14 +924,14 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
         {/* Top Area: Grid in desktop (2 columns if trackingData exists), 1 column in mobile */}
         <div className={`grid grid-cols-1 ${trackingData ? 'md:grid-cols-2' : ''} gap-6 w-full items-stretch`}>
           {/* Search Header area */}
-          <div className="bg-white p-6 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] w-full box-border flex flex-col justify-between gap-4 order-1 md:order-2">
-            <div className="flex flex-col gap-4">
-              <label className="font-din text-lg font-semibold text-[#303030] mb-0.5">Realiza seguimiento en línea</label>
-              <div className="flex items-center bg-[#f5f5f5] h-12 rounded-full pl-6 pr-4 w-full border border-transparent transition-all duration-300 box-border focus-within:bg-white focus-within:border-primary focus-within:ring-4 focus-within:ring-primary-light">
+          <div className="bg-white p-6 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] w-full box-border flex flex-col justify-center gap-3.5 order-1 md:order-2">
+            <label className="font-din text-[24px] font-semibold text-[#303030]">Realiza seguimiento en línea</label>
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center bg-[#f5f5f5] h-12 rounded-full pl-6 pr-4 w-full border border-transparent transition-all duration-300 box-border focus-within:bg-white focus-within:border-[#009D4E] focus-within:ring-4 focus-within:ring-primary-light">
                 <input 
                   type="text" 
                   placeholder="Ingresa tu número de orden de flete (OF)" 
-                  className="flex-1 bg-transparent border-none outline-none font-nunito text-[15px] text-[#414745] h-full placeholder:text-[#999999] placeholder:font-medium"
+                  className="flex-1 bg-transparent border-none outline-none font-nunito text-[15px] text-[#303030] h-full placeholder:text-[#94A3B8] placeholder:font-medium"
                   value={trackingInput}
                   maxLength={12}
                   onChange={(e) => setTrackingInput(e.target.value.replace(/[^0-9]/g, ''))}
@@ -920,7 +944,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                       onClick={() => setTrackingInput('')}
                       aria-label="Borrar"
                     >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 stroke-[#999999]">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 stroke-[#94A3B8]">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                       </svg>
@@ -931,37 +955,37 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                     onClick={handleSearch}
                     aria-label="Buscar"
                   >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 stroke-primary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 stroke-[#009D4E]">
                       <circle cx="11" cy="11" r="8"></circle>
                       <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
                   </button>
                 </div>
               </div>
-            </div>
-            
-            <div className="flex items-center gap-2 text-[13px] text-[#555555]">
-              <span>¿No sabes cuál es el número de orden de flete?</span>
-              <button 
-                className="bg-transparent border-none p-0 cursor-pointer flex items-center justify-center transition-transform duration-200 hover:scale-115" 
-                onClick={() => setShowTooltip(true)}
-                title="Ver dónde encontrar mi número de envío"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="#FF8400" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-[18px] h-[18px]">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                </svg>
-              </button>
+              
+              <div className="flex items-center gap-1.5 md:gap-2 text-[13px] md:text-[14px] text-[#505050] pl-1 md:pl-3 whitespace-nowrap">
+                <span>¿No sabes cuál es el número de orden de flete?</span>
+                <button 
+                  className="bg-transparent border-none p-0 cursor-pointer flex items-center justify-center shrink-0 transition-transform duration-200 hover:scale-115" 
+                  onClick={() => setShowTooltip(true)}
+                  title="Ver dónde encontrar mi número de envío"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#FF8400" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-[18px] h-[18px] md:w-[20px] md:h-[20px]">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
 
           {/* Top Right Column: Unified Status details card */}
           {trackingData && (
-            <div className={`${trackingData.hasIncident ? 'bg-amber-50/80 border-amber-200' : 'bg-primary-light border-primary/20'} border p-4 md:p-6 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] w-full flex-1 flex flex-col justify-center items-center text-center gap-2.5 md:gap-4 order-2 md:order-1`}>
+            <div ref={statusCardRef} className={`${trackingData.hasIncident ? 'bg-amber-50/80 border-amber-200' : 'bg-primary-light border-[#009D4E]/20'} border p-4 md:p-6 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] w-full flex-1 flex flex-col justify-center items-center text-center gap-2.5 md:gap-4 order-2 md:order-1`}>
               
               {/* Top Slot: Status Message with Info Button (Large & Bold) */}
-              <h2 className={`font-din text-xl md:text-2xl font-bold ${trackingData.hasIncident ? 'text-[#B45309]' : 'text-primary'} text-center flex items-center justify-center gap-2`}>
+              <h2 className={`font-din text-xl md:text-2xl font-bold ${trackingData.hasIncident ? 'text-[#B45309]' : 'text-[#009D4E]'} text-center flex items-center justify-center gap-2`}>
                 {(() => {
                   const words = (trackingData.statusMessage || '').split(' ');
                   const lastWord = words.pop() || '';
@@ -974,7 +998,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                         className="bg-transparent border-none p-0 cursor-pointer inline-flex items-center justify-center transition-transform duration-200 hover:scale-115 align-middle"
                         title="Ver detalle del estado"
                       >
-                        <svg viewBox="0 0 24 24" fill="none" stroke={trackingData.hasIncident ? '#D97706' : '#FF8400'} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-[22px] h-[22px]">
+                        <svg viewBox="0 0 24 24" fill="none" stroke={trackingData.hasIncident ? '#D97706' : '#FF8400'} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-[18px] h-[18px] md:w-[20px] md:h-[20px]">
                           <circle cx="12" cy="12" r="10"></circle>
                           <line x1="12" y1="16" x2="12" y2="12"></line>
                           <line x1="12" y1="8" x2="12.01" y2="8"></line>
@@ -986,23 +1010,23 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
               </h2>
 
               {/* Symmetrical divider */}
-              <div className={`w-full border-b ${trackingData.hasIncident ? 'border-amber-200' : 'border-primary/10'} my-0.5`}></div>
+              <div className={`w-full border-b ${trackingData.hasIncident ? 'border-amber-200' : 'border-[#009D4E]/10'} my-0.5`}></div>
 
-              {/* Middle Slot: Freight Order Number with Copy Button (Small & Uppercase) */}
+              {/* Middle Slot: Freight Order Number with Copy Button */}
               <div className="flex flex-col items-center justify-center w-full">
-                <div className={`flex items-center justify-center gap-2 ${trackingData.hasIncident ? 'text-[#B45309]' : 'text-primary'} font-bold text-[13px] sm:text-[14px] tracking-wider uppercase mb-1 md:mb-2`}>
-                  <span>Número Orden de Flete Nº {trackingData.ofNumber}</span>
+                <div className={`flex items-center justify-center gap-2 ${trackingData.hasIncident ? 'text-[#B45309]' : 'text-[#009D4E]'} font-nunito font-semibold text-[14px] md:text-[16px] mb-1 md:mb-2`}>
+                  <span>Número orden de flete n° {trackingData.ofNumber}</span>
                   <button 
                     onClick={() => handleCopyOf(trackingData.ofNumber)}
-                    className={`bg-transparent border-none p-1 ${trackingData.hasIncident ? 'text-[#B45309] hover:text-amber-800' : 'text-primary hover:text-primary-hover'} flex items-center justify-center cursor-pointer transition-all duration-200 active:scale-90`}
+                    className={`bg-transparent border-none p-1 ${trackingData.hasIncident ? 'text-[#B45309] hover:text-amber-800' : 'text-[#009D4E] hover:text-[#008542]'} flex items-center justify-center cursor-pointer transition-all duration-200 active:scale-90`}
                     title="Copiar número de flete"
                   >
                     {copiedOf ? (
-                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className={`${trackingData.hasIncident ? 'stroke-[#D97706]' : 'stroke-primary'} animate-[fadeIn_0.2s_ease-out]`}>
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className={`${trackingData.hasIncident ? 'stroke-[#D97706]' : 'stroke-[#009D4E]'} animate-[fadeIn_0.2s_ease-out]`}>
                         <polyline points="20 6 9 17 4 12"></polyline>
                       </svg>
                     ) : (
-                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={trackingData.hasIncident ? 'stroke-[#D97706]' : 'stroke-primary'}>
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={trackingData.hasIncident ? 'stroke-[#D97706]' : 'stroke-[#009D4E]'}>
                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                       </svg>
@@ -1010,11 +1034,11 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                   </button>
                 </div>
                 
-                {/* Secondary details in readable charcoal/gray over light green */}
-                <p className="text-[15px] text-[#414745] font-semibold mb-1">
-                  Envío a <strong className={trackingData.hasIncident ? 'text-[#B45309] font-bold' : 'text-primary font-bold'}>{trackingData.destination}</strong>
+                {/* Secondary details in #505050 */}
+                <p className="font-nunito text-[14px] md:text-[16px] text-[#505050] font-normal mb-1">
+                  Envío a <strong className={trackingData.hasIncident ? 'text-[#B45309] font-semibold' : 'text-[#009D4E] font-semibold'}>{trackingData.destination}</strong>
                 </p>
-                <p className="text-[13px] text-[#555a58] m-0 font-medium">
+                <p className="text-[14px] text-[#505050] m-0 font-medium">
                   {formatDeliveryInfo(trackingData.deliveryInfo)}
                 </p>
               </div>
@@ -1032,8 +1056,8 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                 
                 {/* Header Title bar */}
                 <div className="pt-5 pb-3 px-6 bg-white flex justify-between items-center">
-                  <h3 className="m-0 font-din text-[15px] font-bold text-[#303030]">Información del Estado</h3>
-                  <button className={`bg-transparent border-none ${trackingData.hasIncident ? 'text-[#B45309] hover:text-amber-800' : 'text-primary hover:text-primary-hover'} text-xl font-bold cursor-pointer transition-transform duration-200 hover:scale-115 flex items-center justify-center`} onClick={() => setShowStatusInfoModal(false)}>
+                  <h3 className="m-0 font-din text-[18px] font-bold text-[#303030]">Información del Estado</h3>
+                  <button className={`bg-transparent border-none ${trackingData.hasIncident ? 'text-[#B45309] hover:text-amber-800' : 'text-[#009D4E] hover:text-[#008542]'} text-xl font-bold cursor-pointer transition-transform duration-200 hover:scale-115 flex items-center justify-center`} onClick={() => setShowStatusInfoModal(false)}>
                     ×
                   </button>
                 </div>
@@ -1043,36 +1067,36 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                 {/* Modal Body */}
                 <div className="p-6 flex flex-col items-center gap-5">
                   {/* Large Circle Icon */}
-                  <div className={`${trackingData.hasIncident ? 'bg-amber-500/10 text-[#D97706] border-amber-500/20' : 'bg-[#029E47]/10 text-primary border-primary/15'} w-20 h-20 rounded-full flex items-center justify-center border`}>
+                  <div className={`${trackingData.hasIncident ? 'bg-amber-500/10 text-[#D97706] border-amber-500/20' : 'bg-[#009D4E]/10 text-[#009D4E] border-[#009D4E]/15'} w-20 h-20 rounded-full flex items-center justify-center border`}>
                     {modalContent.icon}
                   </div>
 
                   <div className="text-center w-full">
-                    <h4 className={`font-din text-base font-bold ${trackingData.hasIncident ? 'text-[#B45309]' : 'text-[#303030]'} m-0 mb-1.5`}>{modalContent.title}</h4>
-                    <p className="text-[13px] leading-[1.5] text-[#555555] m-0 text-center">{modalContent.description}</p>
+                    <h4 className={`font-din text-[18px] font-bold ${trackingData.hasIncident ? 'text-[#B45309]' : 'text-[#303030]'} m-0 mb-1.5`}>{modalContent.title}</h4>
+                    <p className="font-nunito text-[16px] leading-[1.5] text-[#505050] m-0 text-center">{modalContent.description}</p>
                   </div>
 
                   {/* Premium Alert/Accent Card Section */}
-                  <div className={`${trackingData.hasIncident ? 'bg-amber-50 border-l-4 border-[#D97706]' : 'bg-[#029E47]/5 border-l-4 border-primary'} rounded-r-lg p-4 w-full text-left`}>
-                    <h5 className={`font-din text-[13px] font-bold ${trackingData.hasIncident ? 'text-[#B45309]' : 'text-primary'} m-0 mb-1`}>{modalContent.subheading}</h5>
-                    <p className="text-[12.5px] leading-[1.4] text-[#555555] m-0">{modalContent.actionDescription}</p>
+                  <div className={`${trackingData.hasIncident ? 'bg-amber-50 border-l-4 border-[#D97706]' : 'bg-[#009D4E]/5 border-l-4 border-[#009D4E]'} rounded-r-lg p-4 w-full text-left`}>
+                    <h5 className={`font-din text-[16px] font-bold ${trackingData.hasIncident ? 'text-[#B45309]' : 'text-[#009D4E]'} m-0 mb-1`}>{modalContent.subheading}</h5>
+                    <p className="font-nunito text-[16px] leading-[1.4] text-[#505050] m-0">{modalContent.actionDescription}</p>
                   </div>
 
                   {/* Buttons Stack / Row */}
                   <div className="flex gap-3 w-full justify-center mt-2.5">
-                    {/* WhatsApp Support Button */}
+                    {/* Contact Support Button */}
                     <a 
-                      href="https://wa.me/569XXXXXXXX" 
+                      href="https://starken.cl/hablemos" 
                       target="_blank" 
                       rel="noopener noreferrer" 
-                      className={`flex-1 bg-transparent ${trackingData.hasIncident ? 'text-[#B45309] border-[#D97706] hover:bg-amber-50' : 'text-primary border-primary hover:bg-primary/5'} border py-2.5 px-5 rounded-full text-[13px] font-semibold transition-all duration-200 text-center decoration-none flex items-center justify-center cursor-pointer`}
+                      className={`flex-1 bg-transparent ${trackingData.hasIncident ? 'text-[#B45309] border-[#D97706] hover:bg-amber-50' : 'text-[#009D4E] border-[#009D4E] hover:bg-[#009D4E]/5'} border py-2.5 px-5 rounded-full text-[14px] font-semibold transition-all duration-200 text-center decoration-none flex items-center justify-center cursor-pointer`}
                     >
-                      WhatsApp
+                      Contáctanos
                     </a>
 
                     {/* Cerrar Button */}
                     <button 
-                      className="flex-1 bg-primary hover:bg-primary-hover text-white py-2.5 px-5 rounded-full text-[13px] font-semibold transition-colors duration-200 text-center border-none cursor-pointer"
+                      className="flex-1 bg-[#009D4E] hover:bg-[#008542] text-white py-2.5 px-5 rounded-full text-[14px] font-semibold transition-colors duration-200 text-center border-none cursor-pointer"
                       onClick={() => setShowStatusInfoModal(false)}
                     >
                       Cerrar
@@ -1092,8 +1116,8 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                 
                 {/* Header Title bar */}
                 <div className="pt-5 pb-3 px-6 bg-white flex justify-between items-center">
-                  <h3 className="m-0 font-din text-[15px] font-bold text-[#303030]">¿Dónde encuentro mi número de orden?</h3>
-                  <button className="bg-transparent border-none text-primary hover:text-primary-hover text-xl font-bold cursor-pointer transition-transform duration-200 hover:scale-115 flex items-center justify-center" onClick={() => setShowTooltip(false)}>
+                  <h3 className="m-0 font-din text-[18px] font-bold text-[#303030]">¿Dónde encuentro mi número de orden?</h3>
+                  <button className="bg-transparent border-none text-[#009D4E] hover:text-[#008542] text-xl font-bold cursor-pointer transition-transform duration-200 hover:scale-115 flex items-center justify-center" onClick={() => setShowTooltip(false)}>
                     ×
                   </button>
                 </div>
@@ -1109,8 +1133,8 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                     className="w-full rounded-lg object-cover border border-[#e5e7eb] aspect-[4/3] shadow-[0_2px_8px_rgba(0,0,0,0.04)]" 
                   />
 
-                  <div className="text-center w-full">
-                    <p className="text-[13px] leading-[1.5] text-[#555555] m-0 text-center">
+                  <div className="text-left w-full">
+                    <p className="text-[14px] md:text-[16px] leading-[1.5] text-[#505050] m-0 text-left">
                       La Orden de Flete (OF) es un <strong>código único para cada envío</strong> que está compuesto por <strong>9 a 12 dígitos</strong>. Este número puedes encontrarlo en la parte de descripción del comprobante que te damos cuando envías algo con nosotros y por eso es importante que no lo pierdas.
                     </p>
                   </div>
@@ -1118,7 +1142,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                   {/* Action button */}
                   <div className="flex w-full justify-center mt-1">
                     <button 
-                      className="bg-transparent text-primary border border-primary py-2.5 px-6 rounded-full text-[13px] font-semibold cursor-pointer transition-all duration-200 hover:bg-primary/5 w-[240px] text-center"
+                      className="bg-transparent text-[#009D4E] border border-[#009D4E] py-2.5 px-6 rounded-full text-[14px] md:text-[16px] font-semibold cursor-pointer transition-all duration-200 hover:bg-[#009D4E]/5 w-[240px] md:w-auto text-center"
                       onClick={() => alert('¡Próximamente: Recuperar Orden de Flete!')}
                     >
                       Recuperar mi Orden de Flete
@@ -1136,7 +1160,31 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
             {/* Combined Stepper & detailed timeline card */}
             <div className="bg-white pt-6 px-6 pb-4 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] w-full box-border relative flex flex-col gap-6">
               {/* Card Header Title */}
-              <h3 className="font-din text-[15px] font-bold text-[#303030] m-0 border-b-[1.5px] border-[#f3f4f6] pb-3">Seguimiento</h3>
+              <div className="flex justify-between items-center border-b-[1.5px] border-[#f3f4f6] pb-3">
+                <h3 className="font-din text-[16px] md:text-[18px] font-bold text-[#303030] m-0">Seguimiento</h3>
+                <button 
+                  className="bg-none border-none text-[#009D4E] hover:text-[#008542] text-[14px] font-semibold cursor-pointer flex items-center justify-center gap-1.5 transition-colors duration-200" 
+                  onClick={copyToClipboard}
+                >
+                  <svg 
+                    viewBox="0 0 24 24" 
+                    width="16" 
+                    height="16" 
+                    stroke="currentColor" 
+                    strokeWidth="2.5" 
+                    fill="none" 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                  </svg>
+                  Compartir seguimiento
+                </button>
+              </div>
 
               {/* Stepper container */}
               <div className="relative w-full pt-1.5 pb-2">
@@ -1185,7 +1233,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                                 ? 'bg-primary border-primary text-white' 
                                 : isActive 
                                   ? 'bg-white border-[#FF8400] text-[#FF8400] md:shadow-[0_0_0_4px_rgba(255,132,0,0.15)] shadow-[0_0_0_3px_rgba(255,132,0,0.15)] md:scale-105' 
-                                  : 'bg-white border-[#d1d5db] text-[#9ca3af]'
+                                  : 'bg-white border-[#d1d5db] text-[#94A3B8]'
                             }`}>
                               {isSuperado ? (
                                 <div className="hidden md:flex items-center justify-center">
@@ -1201,12 +1249,12 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                             </div>
                           )}
                         </div>
-                        <span className={`text-xs leading-[1.3] transition-colors duration-300 relative z-10 flex flex-col ${
+                        <span className={`text-[14px] leading-[1.3] transition-colors duration-300 relative z-10 flex flex-col ${
                           isIncidentStep
                             ? 'text-[#B45309] font-bold'
                             : isCompletedOrActive 
                               ? 'text-[#303030] font-semibold' 
-                              : 'text-[#6b7280] font-medium'
+                              : 'text-[#94A3B8] font-medium'
                         }`}>
                           <span>{step.label}</span>
                           {isIncidentStep ? (
@@ -1215,7 +1263,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                             </span>
                           ) : step.sublabel && (
                             <span className={`text-[10px] font-bold mt-0.5 md:text-center text-left ${
-                              isCompletedOrActive ? 'text-[#029E47]' : 'text-[#9ca3af]'
+                              isCompletedOrActive ? 'text-[#009D4E]' : 'text-[#94A3B8]'
                             }`}>
                               {step.sublabel}
                             </span>
@@ -1227,13 +1275,12 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                 </div>
               </div>
 
-              {/* Collapsible Detailed Timeline section wrapper */}
-              <div className="flex flex-col">
-                {/* Accordion header with Detalle de seguimiento (ONLY for incidents) and Compartir seguimiento */}
-                <div className={`border-t border-[#f0f0f0] pt-4 flex flex-row ${trackingData.hasIncident ? 'justify-between' : 'justify-end'} items-center transition-all duration-300 ${trackingData.hasIncident && isTimelineExpanded ? 'pb-4' : 'pb-0'}`}>
-                  {trackingData.hasIncident && (
+              {/* Collapsible Detailed Timeline section wrapper (ONLY for incidents) */}
+              {trackingData.hasIncident && (
+                <div className="flex flex-col">
+                  <div className={`border-t border-[#f0f0f0] pt-4 flex flex-row justify-start items-center transition-all duration-300 ${isTimelineExpanded ? 'pb-4' : 'pb-0'}`}>
                     <button 
-                      className="bg-transparent border-none py-2 flex items-center justify-center gap-1.5 font-nunito text-[11.5px] sm:text-[13px] font-semibold text-[#B45309] hover:text-amber-800 cursor-pointer transition-colors duration-200"
+                      className="bg-transparent border-none py-2 flex items-center justify-center gap-1.5 font-nunito text-[14px] font-semibold text-[#B45309] hover:text-amber-800 cursor-pointer transition-colors duration-200"
                       onClick={() => setIsTimelineExpanded(!isTimelineExpanded)}
                     >
                       <span className="relative flex h-2.5 w-2.5 mr-0.5">
@@ -1253,45 +1300,20 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                       </svg>
                       <span>Detalle del seguimiento (Incidencia)</span>
                     </button>
-                  )}
+                  </div>
 
-                  <button 
-                    className="bg-none border-none text-primary hover:text-primary-hover text-[11.5px] sm:text-[13px] font-semibold cursor-pointer flex items-center justify-center gap-1.5 transition-colors duration-200" 
-                    onClick={copyToClipboard}
-                  >
-                    <svg 
-                      viewBox="0 0 24 24" 
-                      width="16" 
-                      height="16" 
-                      stroke="currentColor" 
-                      strokeWidth="2.5" 
-                      fill="none" 
-                      strokeLinecap="round" 
-                      strokeLinejoin="round"
-                    >
-                      <circle cx="18" cy="5" r="3"></circle>
-                      <circle cx="6" cy="12" r="3"></circle>
-                      <circle cx="18" cy="19" r="3"></circle>
-                      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                    </svg>
-                    Compartir seguimiento
-                  </button>
-                </div>
-
-                {/* Collapsible events list container (rendered only when trackingData.hasIncident) */}
-                {trackingData.hasIncident && (
+                  {/* Collapsible events list container */}
                   <div className={`transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden ${isTimelineExpanded ? 'max-h-[600px] opacity-100 translate-y-0 border-t border-[#f0f0f0] pt-4' : 'max-h-0 opacity-0 -translate-y-2'}`}>
                     <div className="relative pl-3">
                       <div className="flex flex-col gap-6 relative">
                         <div className="absolute top-[38px] bottom-[10px] left-[16px] w-0.5 bg-[#eaeaea]"></div>
                         {trackingData.timeline.map((day, dIdx) => (
                           <div key={dIdx} className="flex flex-col gap-3 relative z-10">
-                            <p className="text-[13px] font-bold text-[#303030] m-0 pl-[48px]">{day.date}</p>
+                            <p className="text-[16px] font-bold text-[#303030] m-0 pl-[48px]">{day.date}</p>
                             
                             <div className="flex flex-col gap-3">
                               {day.events.map((evt, eIdx) => (
-                                <div key={eIdx} className={`flex items-center text-[13px] transition-all ${evt.isIncident ? 'text-[#B45309] font-semibold bg-amber-50/80 p-2.5 rounded-lg -ml-1 border border-amber-200' : 'text-[#555555]'}`}>
+                                <div key={eIdx} className={`flex items-center text-[16px] transition-all ${evt.isIncident ? 'text-[#B45309] font-semibold bg-amber-50/80 p-2.5 rounded-lg -ml-1 border border-amber-200' : 'text-[#505050]'}`}>
                                   <div className="w-8 flex justify-center items-center relative">
                                     {evt.isIncident ? (
                                       <div className="relative flex items-center justify-center">
@@ -1306,7 +1328,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                                       }`}></div>
                                     )}
                                   </div>
-                                  <div className={`w-[45px] font-semibold ml-4 ${evt.isIncident ? 'text-[#B45309]' : 'text-[#303030]'}`}>{evt.time}</div>
+                                  <div className={`w-[50px] font-semibold ml-4 ${evt.isIncident ? 'text-[#B45309]' : 'text-[#303030]'}`}>{evt.time}</div>
                                   <div className="mx-2.5 text-[#eaeaea]">|</div>
                                   <div className={`flex-1 font-medium ${evt.isIncident ? 'text-[#B45309] font-semibold flex flex-col sm:flex-row sm:items-center justify-between gap-2.5' : ''}`}>
                                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -1318,10 +1340,10 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                                     {evt.hasEvidence && (
                                       <button
                                         onClick={() => setShowIncidentEvidenceModal(true)}
-                                        className="bg-[#D97706] hover:bg-[#B45309] text-white text-[11px] font-bold py-1.5 px-3 rounded-full flex items-center gap-1.5 transition-all shadow-sm active:scale-95 cursor-pointer shrink-0 border-none self-start sm:self-center"
+                                        className="bg-[#D97706] hover:bg-[#B45309] text-white text-[14px] font-bold py-1.5 px-3.5 rounded-full md:rounded-[7px] flex items-center gap-1.5 transition-all shadow-sm active:scale-95 cursor-pointer shrink-0 border-none self-start sm:self-center"
                                         title="Ver reporte y fotografía del repartidor"
                                       >
-                                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                                           <polyline points="14 2 14 8 20 8"></polyline>
                                           <line x1="16" y1="13" x2="8" y2="13"></line>
@@ -1340,16 +1362,16 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                       </div>
                     </div>
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
 
             {/* Promo & Auth Action Banners (Positioned between Seguimiento and Datos de tu orden de flete) */}
             <div className={`grid grid-cols-1 ${!isLoggedIn ? 'md:grid-cols-2' : 'grid-cols-1'} gap-6 w-full items-stretch`}>
               {/* Left Card: Starken Brand & Campaign Banner */}
-              <div className="relative overflow-hidden rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] bg-[#00964E] text-white flex items-center min-h-[95px] md:min-h-[105px] px-4 md:px-5 py-3 transition-all duration-300">
+              <div className="relative overflow-hidden rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] bg-[#00964E] text-white flex items-center min-h-[115px] md:min-h-[125px] px-5 md:px-6 py-4 transition-all duration-300">
                 {/* Full-height background image on the right, seamlessly masked on the left so there is no edge cut */}
-                <div className={`absolute right-0 top-0 bottom-0 h-full ${isLoggedIn ? 'w-[60%] sm:w-[50%] md:w-[42%]' : 'w-[68%] sm:w-[62%] md:w-[58%]'} overflow-hidden pointer-events-none select-none flex items-center justify-end`}>
+                <div className={`absolute right-0 top-0 bottom-0 h-full ${isLoggedIn ? 'w-[62%] sm:w-[58%] md:w-[350px]' : 'w-[62%] sm:w-[58%] md:w-[55%]'} overflow-hidden pointer-events-none select-none flex items-center justify-end`}>
                   <img 
                     src="/banner-campana-starken.jpg" 
                     alt="Starken - Tu forma de enviar" 
@@ -1362,45 +1384,62 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                 </div>
 
                 {/* Left Text Content */}
-                <div className={`flex flex-col justify-center z-10 max-w-[52%] sm:max-w-[55%] ${isLoggedIn ? 'md:max-w-[65%]' : 'md:max-w-[50%]'} relative`}>
-                  <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span className="font-din text-base md:text-lg font-extrabold tracking-wide uppercase text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
-                      Starken
-                    </span>
-                    <span className="bg-white/20 text-[10.5px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm tracking-wide text-white border border-white/20 shadow-sm">
-                      Tu forma de enviar
-                    </span>
-                  </div>
-                  <p className="text-[12px] md:text-[13px] text-white font-medium m-0 leading-tight drop-shadow-[0_1px_3px_rgba(0,0,0,0.35)]">
-                    {isLoggedIn 
-                      ? 'Envíos rápidos, seguros y a todo Chile con la mayor cobertura y seguimiento en tiempo real.'
-                      : 'Llega más lejos con la red de envíos más confiable y moderna de Chile.'}
-                  </p>
+                <div className={`flex flex-col justify-center z-10 relative ${isLoggedIn ? 'max-w-[56%] sm:max-w-[58%] md:w-full md:max-w-[calc(100%-360px)]' : 'max-w-[56%] sm:max-w-[58%] md:max-w-[54%]'}`}>
+                  {isLoggedIn ? (
+                    <div className="flex flex-col md:flex-row md:items-center gap-1.5 md:gap-4 flex-wrap">
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="font-din text-base md:text-lg font-extrabold tracking-wide text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
+                          Starken
+                        </span>
+                        <span className="bg-white/20 text-[10.5px] font-bold px-2.5 py-0.5 rounded-full backdrop-blur-sm tracking-wide text-white border border-white/20 shadow-sm whitespace-nowrap">
+                          Tu forma de enviar
+                        </span>
+                      </div>
+                      <p className="font-nunito text-[14px] md:text-[16px] text-white font-medium m-0 leading-snug drop-shadow-[0_1px_3px_rgba(0,0,0,0.35)]">
+                        Envíos rápidos, seguros y a todo Chile con la mayor cobertura y seguimiento en tiempo real.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <span className="font-din text-base md:text-lg font-extrabold tracking-wide text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
+                          Starken
+                        </span>
+                        <span className="bg-white/20 text-[10.5px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm tracking-wide text-white border border-white/20 shadow-sm whitespace-nowrap">
+                          Tu forma de enviar
+                        </span>
+                      </div>
+                      <p className="font-nunito text-[14px] md:text-[16px] text-white font-medium m-0 leading-snug drop-shadow-[0_1px_3px_rgba(0,0,0,0.35)]">
+                        Llega más lejos con la red de envíos más confiable y moderna de Chile.
+                      </p>
+                    </>
+                  )}
                 </div>
               </div>
 
               {/* Right Card: Login invitation banner for invoice & details (ONLY when !isLoggedIn) */}
               {!isLoggedIn && (
-                <div className="bg-white rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] p-3.5 md:p-4 flex items-center justify-between gap-3 min-h-[95px] md:min-h-[105px] w-full box-border hover:border-primary/30 transition-all duration-300">
-                  <div className="flex items-center gap-3 md:gap-3.5 min-w-0">
+                <div className="bg-white rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] p-4 md:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 min-h-[115px] md:min-h-[125px] w-full box-border hover:border-primary/30 transition-all duration-300">
+                  <div className="flex items-center gap-3.5 md:gap-4 min-w-0">
                     <img 
                       src="/icono-3d-documento.jpg" 
                       alt="Boleta y detalles del envío" 
-                      className="w-14 h-14 md:w-16 md:h-16 shrink-0 object-contain drop-shadow-sm select-none mix-blend-multiply"
+                      className="w-16 h-16 md:w-[74px] md:h-[74px] shrink-0 object-contain drop-shadow-sm select-none mix-blend-multiply"
                     />
                     <div className="flex flex-col justify-center min-w-0">
-                      <h4 className="font-din text-[13.5px] md:text-[14.5px] font-bold text-[#303030] m-0 truncate">
+                      <h4 className="font-din text-[16px] md:text-[18px] font-bold text-[#303030] m-0 mb-0.5 md:truncate">
                         Revisa tu boleta y detalles
                       </h4>
-                      <p className="text-[11.5px] md:text-[12px] text-[#666666] font-medium m-0 leading-snug line-clamp-2">
-                        Inicia sesión para revisar tu boleta y el detalle completo de tu envío.
+                      <p className="font-nunito text-[14px] md:text-[16px] text-[#505050] font-medium m-0 leading-snug">
+                        Inicia sesión para revisar tu boleta<br />
+                        y el detalle completo de tu envío.
                       </p>
                     </div>
                   </div>
 
                   <button
                     onClick={() => navigate('/login', { state: { from: location.pathname + location.search } })}
-                    className="bg-primary hover:bg-primary-hover active:scale-95 text-white font-bold text-[12px] md:text-[13px] px-3.5 md:px-4 py-2 md:py-2.5 rounded-[7px] transition-all duration-200 shadow-[0_2px_8px_rgba(2,158,71,0.25)] flex items-center gap-1.5 shrink-0 border-none cursor-pointer"
+                    className="bg-primary hover:bg-primary-hover active:scale-95 text-white font-nunito font-bold text-[14px] px-4 md:px-5 py-2.5 md:py-3 rounded-full md:rounded-[7px] transition-all duration-200 shadow-[0_2px_8px_rgba(2,158,71,0.25)] w-full md:w-auto flex items-center justify-center gap-1.5 shrink-0 border-none cursor-pointer"
                     title="Iniciar sesión en Starken"
                   >
                     <span>Iniciar sesión</span>
@@ -1416,7 +1455,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
             {/* Flete Card Info & Actions combined */}
             <div className="bg-white p-6 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] w-full box-border flex flex-col gap-5">
               <div className="flex justify-between items-center border-b-[1.5px] border-[#f3f4f6] pb-3">
-                <h3 className="font-din text-[15px] font-bold text-[#303030] m-0">Datos de tu orden de flete</h3>
+                <h3 className="font-din text-[16px] md:text-[18px] font-bold text-[#303030] m-0">Datos de tu orden de flete</h3>
                 {trackingData.paymentStatus === 'Pagado' && (
                   <button 
                     onClick={() => {
@@ -1426,10 +1465,10 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                         navigate('/login', { state: { from: location.pathname + location.search } });
                       }
                     }}
-                    className="bg-transparent border-none flex items-center gap-1.5 text-primary hover:text-primary-hover font-semibold text-[13px] cursor-pointer transition-colors duration-200"
+                    className="bg-transparent border-none flex items-center gap-1.5 text-[#009D4E] hover:text-[#008542] font-semibold text-[13px] cursor-pointer transition-colors duration-200"
                     title="Descargar comprobante de envío"
                   >
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="stroke-primary">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="stroke-[#009D4E]">
                       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                       <polyline points="7 10 12 15 17 10"></polyline>
                       <line x1="12" y1="15" x2="12" y2="3"></line>
@@ -1441,130 +1480,121 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
               {/* Details grid taking the full layout */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-x-12">
                 <div className="flex flex-col gap-3.5">
-                  <div className="flex items-start text-[13px] leading-[1.4] gap-2">
-                    <span className="text-[#777777] font-medium w-[100px] shrink-0">Destino</span>
+                  <div className="flex items-start text-[14px] md:text-[16px] leading-[1.4] gap-2">
+                    <span className="text-[#505050] font-medium w-[110px] md:w-[125px] shrink-0">Destino</span>
                     {renderDeliveryAddress(trackingData.deliveryAddress)}
                   </div>
-                  <div className="flex items-start text-[13px] leading-[1.4] gap-2">
-                    <span className="text-[#777777] font-medium w-[100px] shrink-0">Estado de pago</span>
-                    <span className={`font-bold text-left ${trackingData.paymentStatus === 'Pagado' ? 'text-[#029E47]' : 'text-[#FF8400]'}`}>{trackingData.paymentStatus}</span>
+                  <div className="flex items-start text-[14px] md:text-[16px] leading-[1.4] gap-2">
+                    <span className="text-[#505050] font-medium w-[110px] md:w-[125px] shrink-0">Estado de pago</span>
+                    <span className={`font-bold text-left ${trackingData.paymentStatus === 'Pagado' ? 'text-[#009D4E]' : 'text-[#FF8400]'}`}>{trackingData.paymentStatus}</span>
                   </div>
-                  <div className="flex items-start text-[13px] leading-[1.4] gap-2">
-                    <span className="text-[#777777] font-medium w-[100px] shrink-0">Remitente</span>
+                  <div className="flex items-start text-[14px] md:text-[16px] leading-[1.4] gap-2">
+                    <span className="text-[#505050] font-medium w-[110px] md:w-[125px] shrink-0">Remitente</span>
                     {renderNameWithToggle(trackingData.emisor.firstName, trackingData.emisor.lastName, showEmisorLastName, setShowEmisorLastName)}
                   </div>
                 </div>
                 
                 <div className="flex flex-col gap-3.5">
-                  <div className="flex items-start text-[13px] leading-[1.4] gap-2">
-                    <span className="text-[#777777] font-medium w-[100px] shrink-0">Origen</span>
+                  <div className="flex items-start text-[14px] md:text-[16px] leading-[1.4] gap-2">
+                    <span className="text-[#505050] font-medium w-[110px] md:w-[125px] shrink-0">Origen</span>
                     <span className="text-[#303030] font-semibold text-left">{trackingData.origin}</span>
                   </div>
-                  <div className="flex items-start text-[13px] leading-[1.4] gap-2">
-                    <span className="text-[#777777] font-medium w-[100px] shrink-0">Destinatario</span>
+                  <div className="flex items-start text-[14px] md:text-[16px] leading-[1.4] gap-2">
+                    <span className="text-[#505050] font-medium w-[110px] md:w-[125px] shrink-0">Destinatario</span>
                     {renderNameWithToggle(trackingData.destinatario.firstName, trackingData.destinatario.lastName, showDestinatarioLastName, setShowDestinatarioLastName)}
                   </div>
                 </div>
               </div>
 
               {/* Bottom Actions wrapper to match the top card padding layout */}
-              <div className="flex flex-col">
-                {/* Bottom Actions Footer: Horizontal Row */}
-                <div className={`border-t border-[#f0f0f0] pt-4 flex flex-row justify-between items-center w-full text-[11px] sm:text-[13px] font-semibold transition-all duration-300 gap-3 ${isOfEvaluationExpanded ? 'pb-4' : 'pb-0'}`}>
-                  
-                  {/* Collapsible toggle for evaluation */}
-                  {isLoggedIn ? (
-                    <button 
-                      onClick={() => setIsOfEvaluationExpanded(!isOfEvaluationExpanded)}
-                      className="bg-transparent border-none py-1 flex items-start gap-1.5 cursor-pointer text-primary hover:text-primary-hover font-semibold text-left"
-                    >
-                      <svg 
-                        viewBox="0 0 24 24" 
-                        width="16" 
-                        height="16" 
-                        fill="none" 
-                        stroke="currentColor" 
-                        strokeWidth="2.5" 
-                        strokeLinecap="round" 
-                        strokeLinejoin="round"
-                        className={`stroke-primary shrink-0 mt-0.5 transition-transform duration-300 ${isOfEvaluationExpanded ? 'rotate-180' : ''}`}
+              {(isLoggedIn || trackingData.paymentStatus === 'Por pagar' || trackingData.status === 'entregado') && (
+                <div className="flex flex-col">
+                  {/* Bottom Actions Footer: Horizontal Row */}
+                  <div className={`border-t border-[#f0f0f0] pt-4 flex ${trackingData.paymentStatus === 'Por pagar' ? 'flex-col md:flex-row items-stretch md:items-center' : 'flex-row items-center'} justify-between w-full text-[14px] font-semibold transition-all duration-300 gap-3 ${isOfEvaluationExpanded ? 'pb-4' : 'pb-0'}`}>
+                    
+                    {/* Collapsible toggle for evaluation */}
+                    {isLoggedIn ? (
+                      <button 
+                        onClick={() => setIsOfEvaluationExpanded(!isOfEvaluationExpanded)}
+                        className="bg-transparent border-none py-1 flex items-start gap-1.5 cursor-pointer text-[#009D4E] hover:text-[#008542] text-[14px] font-semibold text-left"
                       >
-                        <polyline points="6 9 12 15 18 9"></polyline>
-                      </svg>
-                      <span className="leading-[1.2] text-left">Evalúa la información de tu OF</span>
-                    </button>
-                  ) : (
-                    <div />
-                  )}
+                        <svg 
+                          viewBox="0 0 24 24" 
+                          width="16" 
+                          height="16" 
+                          fill="none" 
+                          stroke="currentColor" 
+                          strokeWidth="2.5" 
+                          strokeLinecap="round" 
+                          strokeLinejoin="round"
+                          className={`stroke-[#009D4E] shrink-0 mt-0.5 transition-transform duration-300 ${isOfEvaluationExpanded ? 'rotate-180' : ''}`}
+                        >
+                          <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                        <span className="leading-[1.2] text-left">Evalúa la información de tu OF</span>
+                      </button>
+                    ) : (
+                      <div className="hidden md:block" />
+                    )}
 
-                  {/* Ver evidencia de entrega as text link OR Pagar tu envío as orange button */}
-                  {trackingData.paymentStatus === 'Por pagar' ? (
-                    <button
-                      onClick={() => handlePayment(trackingData.ofNumber)}
-                      className="bg-[#FF8400] hover:bg-[#e07500] text-white py-2 px-5 rounded-full text-xs font-bold transition-all duration-200 shadow-md cursor-pointer ml-auto flex items-center gap-1.5 active:scale-95 border-none"
-                    >
-                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="stroke-white">
-                        <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
-                        <line x1="12" y1="18" x2="12.01" y2="18"></line>
-                      </svg>
-                      Pagar tu envío
-                    </button>
-                  ) : trackingData.status === 'entregado' ? (
-                    <button 
-                      onClick={() => setShowEvidenceModal(true)}
-                      className="bg-transparent border-none py-1 flex items-start gap-1.5 cursor-pointer text-primary hover:text-primary-hover font-semibold text-right justify-end ml-auto"
-                    >
-                      <span className="leading-[1.2] text-right">Ver evidencia de entrega</span>
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="stroke-primary shrink-0 mt-0.5">
-                        <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <line x1="16" y1="13" x2="8" y2="13"></line>
-                        <line x1="16" y1="17" x2="8" y2="17"></line>
-                        <line x1="10" y1="9" x2="8" y2="9"></line>
-                      </svg>
-                    </button>
-                  ) : (
-                    <span className="text-[#9ca3af] py-1 flex items-start gap-1.5 cursor-not-allowed select-none font-semibold text-right justify-end ml-auto">
-                      <span className="leading-[1.2] text-right">Ver evidencia de entrega</span>
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="stroke-[#9ca3af] shrink-0 mt-0.5">
-                        <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <line x1="16" y1="13" x2="8" y2="13"></line>
-                        <line x1="16" y1="17" x2="8" y2="17"></line>
-                        <line x1="10" y1="9" x2="8" y2="9"></line>
-                      </svg>
-                    </span>
-                  )}
-                </div>
+                    {/* Ver evidencia de entrega as text link (ONLY when entregado) OR Pagar tu envío as orange button */}
+                    {trackingData.paymentStatus === 'Por pagar' ? (
+                      <button
+                        onClick={() => handlePayment(trackingData.ofNumber)}
+                        className="bg-[#FF8400] hover:bg-[#e07500] text-white py-2.5 md:py-2 px-5 rounded-full text-[14px] font-bold transition-all duration-200 shadow-md cursor-pointer w-full md:w-auto md:ml-auto flex items-center justify-center gap-1.5 active:scale-95 border-none"
+                      >
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="stroke-white">
+                          <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
+                          <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                        </svg>
+                        Pagar tu envío
+                      </button>
+                    ) : trackingData.status === 'entregado' ? (
+                      <button 
+                        onClick={() => setShowEvidenceModal(true)}
+                        className="bg-transparent border-none py-1 flex items-start gap-1.5 cursor-pointer text-[#009D4E] hover:text-[#008542] text-[14px] font-semibold text-right justify-end ml-auto"
+                      >
+                        <span className="leading-[1.2] text-right">Ver evidencia de entrega</span>
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="stroke-[#009D4E] shrink-0 mt-0.5">
+                          <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                          <polyline points="14 2 14 8 20 8"></polyline>
+                          <line x1="16" y1="13" x2="8" y2="13"></line>
+                          <line x1="16" y1="17" x2="8" y2="17"></line>
+                          <line x1="10" y1="9" x2="8" y2="9"></line>
+                        </svg>
+                      </button>
+                    ) : null}
+                  </div>
 
-                {/* Collapsible Evaluation survey box */}
-                {isLoggedIn && (
-                  <div className={`transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden ${isOfEvaluationExpanded ? 'max-h-[200px] opacity-100 translate-y-0 border-t border-[#f0f0f0] pt-4' : 'max-h-0 opacity-0 -translate-y-2'}`}>
-                    <div className="flex flex-col gap-3 items-center text-center">
-                      <p className="text-[13px] font-semibold text-[#555555] m-0">¿Qué tan útil y correcta te resultó la información de tu orden de flete?</p>
-                      <div className="flex gap-4 my-1">
-                        {['😠', '🙁', '😐', '🙂', '😃'].map((emoji, idx) => (
-                          <button 
-                            key={idx} 
-                            onClick={() => {
-                              alert('¡Gracias por evaluar la información de tu orden!');
-                              setIsOfEvaluationExpanded(false);
-                            }}
-                            className="text-3xl hover:scale-125 active:scale-95 transition-all duration-200 bg-transparent border-none cursor-pointer w-12 h-12 flex items-center justify-center rounded-full hover:bg-primary/10 select-none overflow-visible leading-none"
-                          >
-                            {emoji}
-                          </button>
-                        ))}
+                  {/* Collapsible Evaluation survey box */}
+                  {isLoggedIn && (
+                    <div className={`transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden ${isOfEvaluationExpanded ? 'max-h-[200px] opacity-100 translate-y-0 border-t border-[#f0f0f0] pt-4' : 'max-h-0 opacity-0 -translate-y-2'}`}>
+                      <div className="flex flex-col gap-3 items-center text-center">
+                        <p className="text-[14px] md:text-[16px] font-semibold text-[#505050] m-0">¿Qué tan útil y correcta te resultó la información de tu orden de flete?</p>
+                        <div className="flex gap-4 my-1">
+                          {['😠', '🙁', '😐', '🙂', '😃'].map((emoji, idx) => (
+                            <button 
+                              key={idx} 
+                              onClick={() => {
+                                alert('¡Gracias por evaluar la información de tu orden!');
+                                setIsOfEvaluationExpanded(false);
+                              }}
+                              className="text-3xl hover:scale-125 active:scale-95 transition-all duration-200 bg-transparent border-none cursor-pointer w-12 h-12 flex items-center justify-center rounded-full hover:bg-primary/10 select-none overflow-visible leading-none"
+                            >
+                              {emoji}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         ) : (
-          <div className="bg-white py-15 px-10 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] w-full box-border text-center text-[#777777] text-sm flex flex-col items-center gap-3.5">
-            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#ccc" strokeWidth="1.5">
+          <div className="bg-white py-15 px-10 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] w-full box-border text-center text-[#94A3B8] text-sm flex flex-col items-center gap-3.5">
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#94A3B8" strokeWidth="1.5">
               <circle cx="12" cy="12" r="10"></circle>
               <line x1="12" y1="8" x2="12" y2="12"></line>
               <line x1="12" y1="16" x2="12.01" y2="16"></line>
@@ -1580,32 +1610,32 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
           <div className="bg-white w-[90%] max-w-[420px] rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.15)] overflow-hidden animate-[slideUp_0.3s_cubic-bezier(0.16,1,0.3,1)] border border-black/5" onClick={(e) => e.stopPropagation()}>
             <div className="py-4 px-5 bg-[#f9fafb] border-b-[1.5px] border-[#f3f4f6] flex justify-between items-center">
               <h3 className="m-0 font-din text-[15px] font-bold text-[#303030]">Evidencia Digital de Entrega</h3>
-              <button className="bg-none border-none text-2xl text-[#9ca3af] hover:text-[#4b5563] cursor-pointer" onClick={() => setShowEvidenceModal(false)}>×</button>
+              <button className="bg-none border-none text-2xl text-[#94A3B8] hover:text-[#303030] cursor-pointer" onClick={() => setShowEvidenceModal(false)}>×</button>
             </div>
             
             <div className="p-5 flex flex-col gap-3.5 text-[13px]">
               <div className="flex justify-between items-center">
-                <span className="text-[#777777] font-medium">Recibido por:</span>
+                <span className="text-[#94A3B8] font-medium">Recibido por:</span>
                 <strong className="text-[#303030] font-semibold">{trackingData.evidence.recipientName}</strong>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-[#777777] font-medium">RUT:</span>
+                <span className="text-[#94A3B8] font-medium">RUT:</span>
                 <span className="text-[#303030] font-semibold">{trackingData.evidence.rut}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-[#777777] font-medium">Fecha y Hora:</span>
+                <span className="text-[#94A3B8] font-medium">Fecha y Hora:</span>
                 <span className="text-[#303030] font-semibold">{trackingData.evidence.date}</span>
               </div>
               
               <div className="flex flex-col gap-2 mt-2.5">
-                <span className="text-[#777777] font-medium">Firma Digital:</span>
+                <span className="text-[#94A3B8] font-medium">Firma Digital:</span>
                 <div className="bg-[#fafafa] border border-dashed border-[#d1d5db] rounded-md h-[70px] flex items-center justify-center">
                   <img src={trackingData.evidence.signatureUrl} alt="Firma" style={{ height: '50px' }} />
                 </div>
               </div>
 
               <div className="flex flex-col gap-2 mt-2.5">
-                <span className="text-[#777777] font-medium">Fotografía de Entrega:</span>
+                <span className="text-[#94A3B8] font-medium">Fotografía de Entrega:</span>
                 <img src={trackingData.evidence.photoUrl} alt="Foto del paquete entregado" className="w-full h-40 object-cover rounded-md border border-[#e5e7eb]" />
               </div>
             </div>
@@ -1616,13 +1646,13 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
       {/* Driver Ground Visit Incident Evidence Modal (6662 & 6664) */}
       {showIncidentEvidenceModal && trackingData?.incidentEvidence && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-[10000] flex items-center justify-center animate-[fadeIn_0.2s_ease-out]" onClick={() => setShowIncidentEvidenceModal(false)}>
-          <div className="bg-white w-[92%] max-w-[440px] rounded-2xl shadow-[0_20px_40px_rgba(0,0,0,0.15)] overflow-hidden animate-[slideUp_0.3s_cubic-bezier(0.16,1,0.3,1)] border border-black/5" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white w-[92%] max-w-[440px] md:max-w-[520px] rounded-2xl shadow-[0_20px_40px_rgba(0,0,0,0.15)] overflow-hidden animate-[slideUp_0.3s_cubic-bezier(0.16,1,0.3,1)] border border-black/5" onClick={(e) => e.stopPropagation()}>
             
             {/* Header Title bar (White background) */}
             <div className="pt-5 pb-3 px-6 bg-white flex justify-between items-center">
-              <h3 className="m-0 font-din text-[15px] font-bold text-[#303030]">Evidencia de Visita en Terreno</h3>
+              <h3 className="m-0 font-din text-[18px] font-bold text-[#303030]">Evidencia de Visita en Terreno</h3>
               <button 
-                className="bg-transparent border-none text-[#9ca3af] hover:text-[#4b5563] text-2xl font-bold cursor-pointer transition-transform duration-200 hover:scale-115 flex items-center justify-center p-0 leading-none" 
+                className="bg-transparent border-none text-[#94A3B8] hover:text-[#303030] text-2xl font-bold cursor-pointer transition-transform duration-200 hover:scale-115 flex items-center justify-center p-0 leading-none" 
                 onClick={() => setShowIncidentEvidenceModal(false)}
               >
                 ×
@@ -1632,7 +1662,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
             <div className="mx-6 border-b border-[#f0f0f0]"></div>
 
             {/* Modal Body */}
-            <div className="p-5 sm:p-6 flex flex-col gap-4 text-[13px]">
+            <div className="p-5 sm:p-6 flex flex-col gap-4 text-[14px] md:text-[16px]">
               
               {/* Photo Container */}
               <div className="relative rounded-xl overflow-hidden border border-[#e5e7eb] shadow-[0_2px_10px_rgba(0,0,0,0.06)] bg-slate-100">
@@ -1645,40 +1675,40 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
 
               {/* Data Summary Grid with Address included */}
               <div className="flex flex-col gap-2.5 bg-[#fafafa] rounded-xl p-3.5 border border-[#eaeaea]">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-[#777777] font-medium">Motivo informado:</span>
-                  <span className="bg-amber-100 text-[#B45309] font-bold px-2.5 py-0.5 rounded-full text-[11px]">
+                <div className="flex justify-between items-center text-[14px] md:text-[16px] gap-2">
+                  <span className="text-[#505050] font-medium">Motivo informado:</span>
+                  <span className="bg-amber-100 text-[#B45309] font-bold px-2.5 py-0.5 rounded-full text-[14px] shrink-0">
                     {trackingData.incidentEvidence.type}
                   </span>
                 </div>
-                <div className="flex justify-between items-start text-xs gap-3">
-                  <span className="text-[#777777] font-medium shrink-0">Dirección:</span>
+                <div className="flex justify-between items-start text-[14px] md:text-[16px] gap-3">
+                  <span className="text-[#505050] font-medium shrink-0">Dirección:</span>
                   <span className="text-[#303030] font-semibold text-right">
                     {renderDeliveryAddress(trackingData.deliveryAddress)}
                   </span>
                 </div>
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-[#777777] font-medium">Fecha y hora de visita:</span>
-                  <span className="text-[#303030] font-semibold">{trackingData.incidentEvidence.date} - {trackingData.incidentEvidence.time} hrs</span>
+                <div className="flex justify-between items-start text-[14px] md:text-[16px] gap-3">
+                  <span className="text-[#505050] font-medium shrink-0">Fecha y hora de visita:</span>
+                  <span className="text-[#303030] font-semibold text-right">{trackingData.incidentEvidence.date} - {trackingData.incidentEvidence.time} hrs</span>
                 </div>
               </div>
 
               {/* Driver Indication Card (Selected option from driver app) */}
-              <div className="bg-[#FAF8F5] border border-[#EADBCC] rounded-xl p-3.5 flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#303030]">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#D97706" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <div className="bg-[#FAF8F5] border border-[#EADBCC] rounded-xl p-3.5 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-1.5 text-[14px] md:text-[16px] font-bold text-[#303030]">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#D97706" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                       <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                       <circle cx="8.5" cy="7" r="4"></circle>
                       <polyline points="17 11 19 13 23 9"></polyline>
                     </svg>
                     <span>Indicación del repartidor</span>
                   </div>
-                  <span className="text-[10px] font-semibold text-[#78716C] bg-white border border-[#E7E5E4] px-2 py-0.5 rounded-md">
+                  <span className="text-[14px] font-semibold text-[#505050] bg-white border border-[#E7E5E4] px-2.5 py-0.5 rounded-md shrink-0">
                     Opción preseleccionada
                   </span>
                 </div>
-                <div className="flex items-center gap-2 bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-xs font-semibold text-[#1F2937] shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                <div className="flex items-center gap-2 bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-[14px] md:text-[16px] font-semibold text-[#303030] shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
                   <span className="w-2 h-2 rounded-full bg-[#029E47] shrink-0"></span>
                   <span>{trackingData.incidentEvidence.driverSelection || trackingData.incidentEvidence.driverComment || trackingData.incidentEvidence.type}</span>
                 </div>
@@ -1687,7 +1717,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
               {/* Close Button */}
               <div className="flex justify-end mt-1">
                 <button
-                  className="w-full bg-[#029E47] hover:bg-[#017836] text-white py-2.5 px-6 rounded-full text-[13px] font-bold transition-all duration-200 cursor-pointer border-none shadow-sm active:scale-98 text-center"
+                  className="w-full bg-[#029E47] hover:bg-[#017836] text-white py-2.5 px-6 rounded-full md:rounded-[7px] text-[14px] font-bold transition-all duration-200 cursor-pointer border-none shadow-sm active:scale-98 text-center"
                   onClick={() => setShowIncidentEvidenceModal(false)}
                 >
                   Cerrar
@@ -1719,7 +1749,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
             </div>
             <div className="flex flex-col gap-1.5 mt-2">
               <h4 className="font-din font-bold text-lg text-[#303030]">Procesando Pago</h4>
-              <p className="text-[13px] text-[#6b7280] leading-relaxed">
+              <p className="text-[13px] text-[#94A3B8] leading-relaxed">
                 Redirigiendo a la pasarela de pago seguro. Por favor, no cierres esta ventana.
               </p>
             </div>

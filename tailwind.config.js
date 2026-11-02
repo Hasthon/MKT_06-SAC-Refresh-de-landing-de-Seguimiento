@@ -8,8 +8,8 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: 'var(--primary-color, #029E47)',
-          hover: 'var(--primary-hover, #02853c)',
+          DEFAULT: 'var(--primary-color, #009D4E)',
+          hover: 'var(--primary-hover, #008542)',
           light: 'var(--primary-light, #e6f7ed)',
         },
         starken: {
