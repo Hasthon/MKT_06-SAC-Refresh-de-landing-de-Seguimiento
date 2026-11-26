@@ -984,29 +984,9 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
           {trackingData && (
             <div ref={statusCardRef} className={`${trackingData.hasIncident ? 'bg-amber-50/80 border-amber-200' : 'bg-primary-light border-[#009D4E]/20'} border p-4 md:p-6 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] w-full flex-1 flex flex-col justify-center items-center text-center gap-2.5 md:gap-4 order-2 md:order-1`}>
               
-              {/* Top Slot: Status Message with Info Button (Large & Bold) */}
+              {/* Top Slot: Status Message (Large & Bold) */}
               <h2 className={`font-din text-xl md:text-2xl font-bold ${trackingData.hasIncident ? 'text-[#B45309]' : 'text-[#009D4E]'} text-center flex items-center justify-center gap-2`}>
-                {(() => {
-                  const words = (trackingData.statusMessage || '').split(' ');
-                  const lastWord = words.pop() || '';
-                  const mainText = words.join(' ');
-                  return (
-                    <>
-                      <span>{mainText} {lastWord}</span>
-                      <button 
-                        onClick={() => setShowStatusInfoModal(true)}
-                        className="bg-transparent border-none p-0 cursor-pointer inline-flex items-center justify-center transition-transform duration-200 hover:scale-115 align-middle"
-                        title="Ver detalle del estado"
-                      >
-                        <svg viewBox="0 0 24 24" fill="none" stroke={trackingData.hasIncident ? '#D97706' : '#FF8400'} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-[18px] h-[18px] md:w-[20px] md:h-[20px]">
-                          <circle cx="12" cy="12" r="10"></circle>
-                          <line x1="12" y1="16" x2="12" y2="12"></line>
-                          <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                        </svg>
-                      </button>
-                    </>
-                  );
-                })()}
+                <span>{trackingData.statusMessage}</span>
               </h2>
 
               {/* Symmetrical divider */}
@@ -1015,7 +995,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
               {/* Middle Slot: Freight Order Number with Copy Button */}
               <div className="flex flex-col items-center justify-center w-full">
                 <div className={`flex items-center justify-center gap-2 ${trackingData.hasIncident ? 'text-[#B45309]' : 'text-[#009D4E]'} font-nunito font-semibold text-[14px] md:text-[16px] mb-1 md:mb-2`}>
-                  <span>Número orden de flete n° {trackingData.ofNumber}</span>
+                  <span>Número orden de flete N° {trackingData.ofNumber}</span>
                   <button 
                     onClick={() => handleCopyOf(trackingData.ofNumber)}
                     className={`bg-transparent border-none p-1 ${trackingData.hasIncident ? 'text-[#B45309] hover:text-amber-800' : 'text-[#009D4E] hover:text-[#008542]'} flex items-center justify-center cursor-pointer transition-all duration-200 active:scale-90`}
@@ -1046,68 +1026,6 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
             </div>
           )}
         </div>
-
-        {/* Status Info Modal */}
-        {showStatusInfoModal && trackingData && (() => {
-          const modalContent = getStatusModalContent(trackingData.activeStep, trackingData.hasIncident, trackingData.incidentType);
-          return (
-            <div className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-[10000] flex items-center justify-center animate-[fadeIn_0.2s_ease-out]" onClick={() => setShowStatusInfoModal(false)}>
-              <div className="bg-white w-[95%] max-w-[420px] rounded-2xl shadow-[0_20px_40px_rgba(0,0,0,0.15)] overflow-hidden relative border border-black/5 animate-[slideUp_0.3s_cubic-bezier(0.16,1,0.3,1)]" onClick={(e) => e.stopPropagation()}>
-                
-                {/* Header Title bar */}
-                <div className="pt-5 pb-3 px-6 bg-white flex justify-between items-center">
-                  <h3 className="m-0 font-din text-[18px] font-bold text-[#303030]">Información del Estado</h3>
-                  <button className={`bg-transparent border-none ${trackingData.hasIncident ? 'text-[#B45309] hover:text-amber-800' : 'text-[#009D4E] hover:text-[#008542]'} text-xl font-bold cursor-pointer transition-transform duration-200 hover:scale-115 flex items-center justify-center`} onClick={() => setShowStatusInfoModal(false)}>
-                    ×
-                  </button>
-                </div>
-                {/* Padded Horizontal Separator */}
-                <div className="mx-6 border-b border-[#f0f0f0]"></div>
-
-                {/* Modal Body */}
-                <div className="p-6 flex flex-col items-center gap-5">
-                  {/* Large Circle Icon */}
-                  <div className={`${trackingData.hasIncident ? 'bg-amber-500/10 text-[#D97706] border-amber-500/20' : 'bg-[#009D4E]/10 text-[#009D4E] border-[#009D4E]/15'} w-20 h-20 rounded-full flex items-center justify-center border`}>
-                    {modalContent.icon}
-                  </div>
-
-                  <div className="text-center w-full">
-                    <h4 className={`font-din text-[18px] font-bold ${trackingData.hasIncident ? 'text-[#B45309]' : 'text-[#303030]'} m-0 mb-1.5`}>{modalContent.title}</h4>
-                    <p className="font-nunito text-[16px] leading-[1.5] text-[#505050] m-0 text-center">{modalContent.description}</p>
-                  </div>
-
-                  {/* Premium Alert/Accent Card Section */}
-                  <div className={`${trackingData.hasIncident ? 'bg-amber-50 border-l-4 border-[#D97706]' : 'bg-[#009D4E]/5 border-l-4 border-[#009D4E]'} rounded-r-lg p-4 w-full text-left`}>
-                    <h5 className={`font-din text-[16px] font-bold ${trackingData.hasIncident ? 'text-[#B45309]' : 'text-[#009D4E]'} m-0 mb-1`}>{modalContent.subheading}</h5>
-                    <p className="font-nunito text-[16px] leading-[1.4] text-[#505050] m-0">{modalContent.actionDescription}</p>
-                  </div>
-
-                  {/* Buttons Stack / Row */}
-                  <div className="flex gap-3 w-full justify-center mt-2.5">
-                    {/* Contact Support Button */}
-                    <a 
-                      href="https://starken.cl/hablemos" 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
-                      className={`flex-1 bg-transparent ${trackingData.hasIncident ? 'text-[#B45309] border-[#D97706] hover:bg-amber-50' : 'text-[#009D4E] border-[#009D4E] hover:bg-[#009D4E]/5'} border py-2.5 px-5 rounded-full text-[14px] font-semibold transition-all duration-200 text-center decoration-none flex items-center justify-center cursor-pointer`}
-                    >
-                      Contáctanos
-                    </a>
-
-                    {/* Cerrar Button */}
-                    <button 
-                      className="flex-1 bg-[#009D4E] hover:bg-[#008542] text-white py-2.5 px-5 rounded-full text-[14px] font-semibold transition-colors duration-200 text-center border-none cursor-pointer"
-                      onClick={() => setShowStatusInfoModal(false)}
-                    >
-                      Cerrar
-                    </button>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          );
-        })()}
 
           {/* OF Help Modal */}
           {showTooltip && (
@@ -1615,27 +1533,20 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
             
             <div className="p-5 flex flex-col gap-3.5 text-[13px]">
               <div className="flex justify-between items-center">
-                <span className="text-[#94A3B8] font-medium">Recibido por:</span>
+                <span className="text-[#505050] font-medium">Recibido por:</span>
                 <strong className="text-[#303030] font-semibold">{trackingData.evidence.recipientName}</strong>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-[#94A3B8] font-medium">RUT:</span>
+                <span className="text-[#505050] font-medium">RUT:</span>
                 <span className="text-[#303030] font-semibold">{trackingData.evidence.rut}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-[#94A3B8] font-medium">Fecha y Hora:</span>
+                <span className="text-[#505050] font-medium">Fecha y Hora:</span>
                 <span className="text-[#303030] font-semibold">{trackingData.evidence.date}</span>
-              </div>
-              
-              <div className="flex flex-col gap-2 mt-2.5">
-                <span className="text-[#94A3B8] font-medium">Firma Digital:</span>
-                <div className="bg-[#fafafa] border border-dashed border-[#d1d5db] rounded-md h-[70px] flex items-center justify-center">
-                  <img src={trackingData.evidence.signatureUrl} alt="Firma" style={{ height: '50px' }} />
-                </div>
               </div>
 
               <div className="flex flex-col gap-2 mt-2.5">
-                <span className="text-[#94A3B8] font-medium">Fotografía de Entrega:</span>
+                <span className="text-[#505050] font-medium">Fotografía de Entrega:</span>
                 <img src={trackingData.evidence.photoUrl} alt="Foto del paquete entregado" className="w-full h-40 object-cover rounded-md border border-[#e5e7eb]" />
               </div>
             </div>
