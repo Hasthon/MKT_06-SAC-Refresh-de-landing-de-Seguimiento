@@ -554,6 +554,103 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
     }
 
 
+    // Prefixes 7771, 7772 (Seguimiento de envío internacional - 8 pasos)
+    if (prefix4 === '7771') {
+      return {
+        ofNumber: ofNumber,
+        status: 'en_transito_internacional',
+        isInternational: true,
+        statusMessage: 'El envío se encuentra en tránsito internacional',
+        destination: 'SANTIAGO',
+        deliveryInfo: 'En traslado internacional hacia Chile.',
+        deliveryAddress: 'Av. Providencia 1240 Dpto 502 - Santiago',
+        origin: 'Miami, EE.UU.',
+        destinationCommune: 'Santiago',
+        paymentType: 'Online',
+        paymentStatus: 'Pagado',
+        emisor: { firstName: 'Iván', lastName: 'González' },
+        destinatario: { firstName: 'María', lastName: 'Gómez' },
+        activeStep: 0, // Paso 1: Tránsito internacional
+        timeline: [
+          {
+            date: getFormattedDate(0),
+            events: [
+              { time: '10:15', description: 'Envío en tránsito internacional hacia Chile' }
+            ]
+          }
+        ],
+        evidence: null
+      };
+    }
+
+    if (prefix4 === '7772') {
+      return {
+        ofNumber: ofNumber,
+        status: 'en_reparto',
+        isInternational: true,
+        statusMessage: 'El envío se encuentra en reparto',
+        destination: 'SANTIAGO',
+        deliveryInfo: 'En ruta de entrega a domicilio.',
+        deliveryAddress: 'Av. Providencia 1240 Dpto 502 - Santiago',
+        origin: 'Miami, EE.UU.',
+        destinationCommune: 'Santiago',
+        paymentType: 'Online',
+        paymentStatus: 'Pagado',
+        emisor: { firstName: 'Iván', lastName: 'González' },
+        destinatario: { firstName: 'María', lastName: 'Gómez' },
+        activeStep: 6, // Paso 7: En reparto
+        timeline: [
+          {
+            date: getFormattedDate(0),
+            events: [
+              { time: '08:54', description: 'En reparto a domicilio' }
+            ]
+          },
+          {
+            date: getFormattedDate(1),
+            events: [
+              { time: '16:20', description: 'Recibido en sucursal de destino Santiago' },
+              { time: '10:05', description: 'En tránsito hacia sucursal de destino' }
+            ]
+          },
+          {
+            date: getFormattedDate(2),
+            events: [
+              { time: '15:40', description: 'Recibido por Starken en Centro de Distribución' },
+              { time: '11:30', description: 'Liberado por aduana' }
+            ]
+          },
+          {
+            date: getFormattedDate(3),
+            events: [
+              { time: '14:10', description: 'Recepción en aduana Chile' }
+            ]
+          },
+          {
+            date: getFormattedDate(5),
+            events: [
+              { time: '09:00', description: 'Envío en tránsito internacional hacia Chile' }
+            ]
+          }
+        ],
+        evidence: null
+      };
+    }
+
+
+    // Prefix 888 (5 estados de incidencia con mensaje de derivación a atención al cliente)
+    if (prefix === '888') {
+      return {
+        ofNumber: ofNumber,
+        status: 'incidencia_contacto',
+        isContactIncident: true,
+        statusMessage: 'Información importante sobre tu envío',
+        timeline: [],
+        evidence: null
+      };
+    }
+
+
     // Exact screenshot data for number 222583926
     if (ofNumber === '222583926') {
       return {
@@ -639,7 +736,16 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
   const trackingData = getTrackingData(activeOf);
 
   // Stepper steps configuration
-  const steps = trackingData?.isSucursalDelivery ? [
+  const steps = trackingData?.isInternational ? [
+    { label: 'Tránsito internacional', icon: 'international_transit' },
+    { label: 'Recepción en aduana', icon: 'customs_received' },
+    { label: 'Liberado por aduana', icon: 'customs_released' },
+    { label: 'Recibido por Starken', icon: 'received' },
+    { label: 'En tránsito', icon: 'transit' },
+    { label: 'En sucursal destino', icon: 'shop' },
+    { label: 'En reparto', icon: 'delivery' },
+    { label: 'Entregado', icon: 'delivered' }
+  ] : trackingData?.isSucursalDelivery ? [
     { label: 'Solicitud de envío creado', icon: 'create' },
     { label: 'Recibido por Starken', icon: 'received' },
     { label: 'En tránsito', icon: 'transit' },
@@ -657,6 +763,27 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
   // Helper to render stepper SVG icons
   const renderStepIcon = (iconName) => {
     switch (iconName) {
+      case 'international_transit':
+        return (
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path>
+          </svg>
+        );
+      case 'customs_received':
+        return (
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 7l7-3 7 3-2 2H7L5 7z"></path>
+            <path d="M8 9v1a4 4 0 0 0 8 0V9"></path>
+            <path d="M5 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"></path>
+          </svg>
+        );
+      case 'customs_released':
+        return (
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+        );
       case 'create':
         return (
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -921,23 +1048,23 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
         className="max-w-[1200px] w-full mx-auto px-5 pt-5 pb-5 md:pt-10 md:pb-6 flex flex-col gap-6 box-border" 
         style={isInsideDashboard ? { padding: '20px 0', maxWidth: '100%' } : undefined}
       >
-        {/* Top Area: Grid in desktop (2 columns if trackingData exists), 1 column in mobile */}
-        <div className={`grid grid-cols-1 ${trackingData ? 'md:grid-cols-2' : ''} gap-6 w-full items-stretch`}>
+        {/* Top Area: Grid in desktop (2 columns if trackingData exists, 60/40 for 888 contact incident), 1 column in mobile */}
+        <div className={`grid grid-cols-1 ${trackingData ? (trackingData.isContactIncident ? 'md:grid-cols-[6fr_4fr]' : 'md:grid-cols-2') : ''} gap-6 w-full items-stretch`}>
           {/* Search Header area */}
-          <div className="bg-white p-6 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] w-full box-border flex flex-col justify-center gap-3.5 order-1 md:order-2">
+          <div className="bg-white p-6 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] w-full min-w-0 box-border flex flex-col justify-center gap-3.5 order-1 md:order-2">
             <label className="font-din text-[24px] font-semibold text-[#303030]">Realiza seguimiento en línea</label>
             <div className="flex flex-col gap-2">
-              <div className="flex items-center bg-[#f5f5f5] h-12 rounded-full pl-6 pr-4 w-full border border-transparent transition-all duration-300 box-border focus-within:bg-white focus-within:border-[#009D4E] focus-within:ring-4 focus-within:ring-primary-light">
+              <div className="flex items-center bg-[#f5f5f5] h-12 rounded-full pl-5 pr-4 w-full border border-transparent transition-all duration-300 box-border focus-within:bg-white focus-within:border-[#009D4E] focus-within:ring-4 focus-within:ring-primary-light">
                 <input 
                   type="text" 
                   placeholder="Ingresa tu número de orden de flete (OF)" 
-                  className="flex-1 bg-transparent border-none outline-none font-nunito text-[15px] text-[#303030] h-full placeholder:text-[#94A3B8] placeholder:font-medium"
+                  className="flex-1 min-w-0 bg-transparent border-none outline-none font-nunito text-[15px] text-[#303030] h-full placeholder:text-[#94A3B8] placeholder:font-medium"
                   value={trackingInput}
                   maxLength={12}
                   onChange={(e) => setTrackingInput(e.target.value.replace(/[^0-9]/g, ''))}
                   onKeyDown={handleKeyPress}
                 />
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-4 shrink-0">
                   {trackingInput.length > 0 && (
                     <button 
                       className="bg-none border-none cursor-pointer flex items-center justify-center p-0 transition-transform duration-200 hover:scale-110" 
@@ -963,7 +1090,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                 </div>
               </div>
               
-              <div className="flex items-center gap-1.5 md:gap-2 text-[13px] md:text-[14px] text-[#505050] pl-1 md:pl-3 whitespace-nowrap">
+              <div className={`flex items-center gap-1.5 md:gap-2 text-[13px] md:text-[14px] text-[#505050] pl-1 md:pl-3 ${trackingData?.isContactIncident ? 'whitespace-normal leading-snug' : 'whitespace-nowrap'}`}>
                 <span>¿No sabes cuál es el número de orden de flete?</span>
                 <button 
                   className="bg-transparent border-none p-0 cursor-pointer flex items-center justify-center shrink-0 transition-transform duration-200 hover:scale-115" 
@@ -980,8 +1107,58 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
             </div>
           </div>
 
-          {/* Top Right Column: Unified Status details card */}
+          {/* Top Left Column (Desktop) / Second (Mobile): Status details card or Contact Incident card (888) */}
           {trackingData && (
+            trackingData.isContactIncident ? (
+              <div
+                ref={statusCardRef}
+                className="bg-white p-6 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] w-full flex-1 flex flex-col justify-center gap-4 order-2 md:order-1 text-left box-border"
+              >
+                {/* Top Header Title with OF Number */}
+                <div className="flex items-center justify-between gap-2 border-b-[1.5px] border-[#f3f4f6] pb-3">
+                  <div className="flex items-center gap-2 font-din text-[18px] md:text-[20px] font-bold text-[#009D4E]">
+                    <span>Orden de flete N° {trackingData.ofNumber}</span>
+                    <button
+                      onClick={() => handleCopyOf(trackingData.ofNumber)}
+                      className="bg-transparent border-none p-1 text-[#009D4E] hover:text-[#008542] flex items-center justify-center cursor-pointer transition-all duration-200 active:scale-90"
+                      title="Copiar número de flete"
+                    >
+                      {copiedOf ? (
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="stroke-[#009D4E] animate-[fadeIn_0.2s_ease-out]">
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                      ) : (
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="stroke-[#009D4E]">
+                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                  <div className="flex flex-col gap-2 flex-1">
+                    <h2 className="font-din text-[16px] md:text-[18px] font-bold text-[#303030] m-0">
+                      Información importante sobre tu envío
+                    </h2>
+                    <p className="font-nunito text-[14px] md:text-[16px] text-[#505050] m-0 leading-snug">
+                      Para obtener más detalles sobre su estado, te invitamos a comunicarte con nuestro equipo de atención al cliente.
+                    </p>
+                    <p className="font-nunito text-[14px] md:text-[16px] text-[#505050] m-0 leading-snug">
+                      ¡Estaremos encantados de ayudarte!
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="bg-[#009D4E] hover:bg-[#008542] active:scale-95 text-white font-nunito font-bold text-[14px] px-8 py-3 rounded-full md:rounded-[7px] transition-all duration-200 shadow-[0_2px_8px_rgba(0,157,78,0.25)] w-full sm:w-auto flex items-center justify-center shrink-0 border-none cursor-pointer"
+                  >
+                    Hablemos
+                  </button>
+                </div>
+              </div>
+            ) : (
             <div ref={statusCardRef} className={`${trackingData.hasIncident ? 'bg-amber-50/80 border-amber-200' : 'bg-primary-light border-[#009D4E]/20'} border p-4 md:p-6 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] w-full flex-1 flex flex-col justify-center items-center text-center gap-2.5 md:gap-4 order-2 md:order-1`}>
               
               {/* Top Slot: Status Message (Large & Bold) */}
@@ -1024,6 +1201,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
               </div>
 
             </div>
+            )
           )}
         </div>
 
@@ -1074,6 +1252,38 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
 
         {/* Tracking Results */}
         {trackingData ? (
+          trackingData.isContactIncident ? (
+            <div className="w-full animate-[fadeIn_0.3s_ease-out]">
+              <div className="relative overflow-hidden rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] bg-[#00964E] text-white flex items-center min-h-[115px] md:min-h-[125px] px-5 md:px-6 py-4 transition-all duration-300 w-full">
+                <div className="absolute right-0 top-0 bottom-0 h-full w-[62%] sm:w-[58%] md:w-[350px] overflow-hidden pointer-events-none select-none flex items-center justify-end">
+                  <img 
+                    src="/banner-campana-starken.jpg" 
+                    alt="Starken - Tu forma de enviar" 
+                    className="h-full w-full object-cover object-right"
+                    style={{
+                      WebkitMaskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.5) 15%, black 35%, black 100%)',
+                      maskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.5) 15%, black 35%, black 100%)'
+                    }}
+                  />
+                </div>
+                <div className="flex flex-col justify-center z-10 relative max-w-[56%] sm:max-w-[58%] md:w-full md:max-w-[calc(100%-360px)]">
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="font-din text-base md:text-lg font-extrabold tracking-wide text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
+                        Starken
+                      </span>
+                      <span className="bg-white/20 text-[10.5px] font-bold px-2.5 py-0.5 rounded-full backdrop-blur-sm tracking-wide text-white border border-white/20 shadow-sm whitespace-nowrap">
+                        Tu forma de enviar
+                      </span>
+                    </div>
+                    <p className="font-nunito text-[14px] md:text-[16px] text-white font-medium m-0 leading-snug drop-shadow-[0_1px_3px_rgba(0,0,0,0.35)]">
+                      Envíos rápidos, seguros y a todo Chile con la mayor cobertura y seguimiento en tiempo real.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
           <div className="flex flex-col gap-6 w-full animate-[fadeIn_0.3s_ease-out]">
             {/* Combined Stepper & detailed timeline card */}
             <div className="bg-white pt-6 px-6 pb-4 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] w-full box-border relative flex flex-col gap-6">
@@ -1106,7 +1316,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
 
               {/* Stepper container */}
               <div className="relative w-full pt-1.5 pb-2">
-                <div className="absolute top-[24px] left-[8%] right-[8%] h-0.5 bg-[#eaeaea] z-10 hidden md:block">
+                <div className={`absolute top-[24px] ${trackingData.isInternational ? 'left-[6.25%] right-[6.25%]' : 'left-[8%] right-[8%]'} h-0.5 bg-[#eaeaea] z-10 hidden md:block`}>
                   <div 
                     className="h-full bg-primary transition-[width] duration-400 ease" 
                     style={{ width: `${(trackingData.activeStep / (steps.length - 1)) * 100}%` }}
@@ -1121,7 +1331,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                     const isIncidentStep = trackingData.hasIncident && idx === trackingData.activeStep;
                     
                     return (
-                      <div key={idx} className="w-full md:w-[14%] flex flex-row md:flex-col items-center text-left md:text-center gap-4 md:gap-2.5 relative">
+                      <div key={idx} className={`w-full ${trackingData.isInternational ? 'md:w-[12.5%] md:px-1' : 'md:w-[14%]'} flex flex-row md:flex-col items-center text-left md:text-center gap-4 md:gap-2.5 relative`}>
                         {idx < steps.length - 1 && (
                           <div className={`absolute left-[4px] md:left-[18px] top-[10px] md:top-[18px] h-[calc(100%+28px)] md:h-[56px] w-[2px] md:hidden ${
                             idx < trackingData.activeStep 
@@ -1510,6 +1720,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
               )}
             </div>
           </div>
+          )
         ) : (
           <div className="bg-white py-15 px-10 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] w-full box-border text-center text-[#94A3B8] text-sm flex flex-col items-center gap-3.5">
             <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#94A3B8" strokeWidth="1.5">
