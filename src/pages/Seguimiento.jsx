@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import iconoDocumento from '../assets/icono-3d-documento.jpg';
 
 const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
   const location = useLocation();
@@ -16,10 +17,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
   const [trackingInput, setTrackingInput] = useState(initialOfValue);
   const [activeOf, setActiveOf] = useState(initialOfValue);
   const [showTooltip, setShowTooltip] = useState(false);
-  const [isTimelineExpanded, setIsTimelineExpanded] = useState(false);
   const [showEvidenceModal, setShowEvidenceModal] = useState(false);
-  const [showIncidentEvidenceModal, setShowIncidentEvidenceModal] = useState(false);
-  const [showStatusInfoModal, setShowStatusInfoModal] = useState(false);
   const [copiedOf, setCopiedOf] = useState(false);
   const [isOfEvaluationExpanded, setIsOfEvaluationExpanded] = useState(false);
   const [showEmisorLastName, setShowEmisorLastName] = useState(false);
@@ -73,9 +71,8 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
     setActiveOf(ofParam);
   }, [location.search]);
 
-  // Keep timeline accordion collapsed by default and scroll to status on mobile
+  // Scroll to status on mobile when searching a new OF
   useEffect(() => {
-    setIsTimelineExpanded(false);
     if (activeOf) {
       scrollToStatusOnMobile();
     }
@@ -93,11 +90,14 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
     else if (userRole === 'Empresas') themeClass = 'theme-empresas';
   }
 
-  // Open Boleta download notification if redirected from login page with openBoleta flag
+  // Open Boleta download or Delivery Evidence modal if redirected back from login
   useEffect(() => {
-    if (location.state?.openBoleta && isLoggedIn) {
+    if (!isLoggedIn) return;
+    if (location.state?.openBoleta) {
       triggerDownloadNotification();
-      // Clean location state to avoid reopen on reload
+      window.history.replaceState({}, document.title);
+    } else if (location.state?.openEvidence) {
+      setShowEvidenceModal(true);
       window.history.replaceState({}, document.title);
     }
   }, [location.state, isLoggedIn]);
@@ -207,6 +207,16 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
     const weekdays = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
     const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
     return `${weekdays[date.getDay()]}, ${date.getDate()} de ${months[date.getMonth()]} de ${date.getFullYear()}`;
+  };
+
+  // Helper to format short dates dynamically (eg: "16-12-2026")
+  const getFormattedShortDate = (daysAgo = 0) => {
+    const date = new Date();
+    date.setDate(date.getDate() - daysAgo);
+    const dd = String(date.getDate()).padStart(2, '0');
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const yyyy = date.getFullYear();
+    return `${dd}-${mm}-${yyyy}`;
   };
 
   // Mock tracking database lookup
@@ -400,156 +410,97 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
       };
     }
 
-    // Prefixes 6662, 6663, 6664 (Incidencias específicas en reparto)
+    // Prefixes 9991, 9992, 9993 (Retrasos: leve, moderado y alto)
     const prefix4 = ofNumber.substring(0, 4);
 
-    // Incidencia 6662: No se ubica al destinatario (Paso 4: En reparto, con botón de evidencia)
-    if (prefix4 === '6662') {
+    // Retraso leve (9991)
+    if (prefix4 === '9991') {
       return {
         ofNumber: ofNumber,
-        status: 'incidencia',
-        hasIncident: true,
-        incidentType: 'no_ubica_destinatario',
-        incidentStepIndex: 4, // 'En reparto'
-        statusMessage: 'Envío con incidencia en reparto',
+        status: 'retraso',
+        hasDelay: true,
+        statusMessage: 'Tu envío presenta un retraso',
         destination: 'PUERTO VARAS',
-        deliveryInfo: 'No fue posible ubicar al destinatario en el domicilio durante la visita de reparto.',
+        deliveryInfo: 'En tránsito hacia sucursal de destino.',
         deliveryAddress: 'Pasaje Las Rosas 425 Pobl Corvi . - Puerto Varas',
         origin: 'Santiago',
         destinationCommune: 'Puerto Varas',
         paymentType: 'Online',
-        paymentStatus: isPaid ? 'Pagado' : 'Por pagar',
+        paymentStatus: 'Por pagar',
         emisor: { firstName: 'Iván', lastName: 'González' },
         destinatario: { firstName: 'María', lastName: 'Gómez' },
-        activeStep: 4, // En reparto
-        timeline: [
-          {
-            date: getFormattedDate(0),
-            events: [
-              { time: '11:45', description: 'Incidencia en reparto: No se ubica al destinatario en el domicilio.', isIncident: true, hasEvidence: true },
-              { time: '08:54', description: 'En reparto a domicilio' }
-            ]
-          },
-          {
-            date: getFormattedDate(1),
-            events: [
-              { time: '12:48', description: 'Recibido en sucursal de destino Puerto Varas' }
-            ]
-          },
-          {
-            date: getFormattedDate(2),
-            events: [
-              { time: '16:32', description: 'Recibido por Starken en Centro de Distribución' },
-              { time: '12:29', description: 'Solicitud de envío creada' }
-            ]
-          }
-        ],
-        evidence: null,
-        incidentEvidence: {
-          type: 'No se ubica al destinatario',
-          time: '11:45',
-          date: getFormattedDate(0),
-          driverSelection: 'No se ubica al destinatario en el domicilio',
-          photoUrl: '/evidencia-incidencia-6662.jpg'
-        }
+        activeStep: 2, // En tránsito
+        delayInfo: {
+          level: 'leve',
+          title: 'Tu envío presenta un retraso en la entrega.',
+          line1Prefix: '¡Lo sentimos! Tu envío no llegó en la fecha comprometida',
+          promisedDate: getFormattedShortDate(1),
+          line2: 'Estamos trabajando para que lo recibas lo antes posible.',
+          showFormButton: false
+        },
+        timeline: [],
+        evidence: null
       };
     }
 
-    // Incidencia 6663: Rechazado por cliente (Paso 4: En reparto)
-    if (prefix4 === '6663') {
+    // Retraso moderado (9992)
+    if (prefix4 === '9992') {
       return {
         ofNumber: ofNumber,
-        status: 'incidencia',
-        hasIncident: true,
-        incidentType: 'rechazado_cliente',
-        incidentStepIndex: 4, // 'En reparto'
-        statusMessage: 'Envío con incidencia en reparto',
+        status: 'retraso',
+        hasDelay: true,
+        statusMessage: 'Tu envío presenta un retraso',
         destination: 'PUERTO VARAS',
-        deliveryInfo: 'El envío fue rechazado por el cliente/destinatario al momento de la entrega.',
+        deliveryInfo: 'En tránsito hacia sucursal de destino.',
         deliveryAddress: 'Pasaje Las Rosas 425 Pobl Corvi . - Puerto Varas',
         origin: 'Santiago',
         destinationCommune: 'Puerto Varas',
         paymentType: 'Online',
-        paymentStatus: isPaid ? 'Pagado' : 'Por pagar',
+        paymentStatus: 'Por pagar',
         emisor: { firstName: 'Iván', lastName: 'González' },
         destinatario: { firstName: 'María', lastName: 'Gómez' },
-        activeStep: 4, // En reparto
-        timeline: [
-          {
-            date: getFormattedDate(0),
-            events: [
-              { time: '14:20', description: 'Incidencia en reparto: Rechazado por cliente en domicilio.', isIncident: true, hasEvidence: false },
-              { time: '09:10', description: 'En reparto a domicilio' }
-            ]
-          },
-          {
-            date: getFormattedDate(1),
-            events: [
-              { time: '12:48', description: 'Recibido en sucursal de destino Puerto Varas' }
-            ]
-          },
-          {
-            date: getFormattedDate(2),
-            events: [
-              { time: '16:32', description: 'Recibido por Starken en Centro de Distribución' },
-              { time: '12:29', description: 'Solicitud de envío creada' }
-            ]
-          }
-        ],
-        evidence: null,
-        incidentEvidence: null
+        activeStep: 2, // En tránsito
+        delayInfo: {
+          level: 'moderado',
+          title: 'Sabemos que tu envío está demorando más de lo esperado.',
+          line1Prefix: 'Te pedimos disculpas por la demora. Tu envío presenta un retraso respecto a la fecha comprometida',
+          promisedDate: getFormattedShortDate(3),
+          line2: 'Estamos haciendo seguimiento para que lo recibas lo antes posible.',
+          showFormButton: false
+        },
+        timeline: [],
+        evidence: null
       };
     }
 
-    // Incidencia 6664: Sin moradores (Paso 4: En reparto, con botón de evidencia)
-    if (prefix4 === '6664') {
+    // Retraso alto (9993)
+    if (prefix4 === '9993') {
       return {
         ofNumber: ofNumber,
-        status: 'incidencia',
-        hasIncident: true,
-        incidentType: 'sin_moradores',
-        incidentStepIndex: 4, // 'En reparto'
-        statusMessage: 'Envío con incidencia en reparto',
+        status: 'retraso',
+        hasDelay: true,
+        statusMessage: 'Tu envío presenta un retraso',
         destination: 'PUERTO VARAS',
-        deliveryInfo: 'El repartidor acudió al domicilio pero se encontraba sin moradores.',
+        deliveryInfo: 'En tránsito hacia sucursal de destino.',
         deliveryAddress: 'Pasaje Las Rosas 425 Pobl Corvi . - Puerto Varas',
         origin: 'Santiago',
         destinationCommune: 'Puerto Varas',
         paymentType: 'Online',
-        paymentStatus: isPaid ? 'Pagado' : 'Por pagar',
+        paymentStatus: 'Por pagar',
         emisor: { firstName: 'Iván', lastName: 'González' },
         destinatario: { firstName: 'María', lastName: 'Gómez' },
-        activeStep: 4, // En reparto
-        timeline: [
-          {
-            date: getFormattedDate(0),
-            events: [
-              { time: '11:30', description: 'Incidencia en reparto: Sin moradores en el domicilio de entrega.', isIncident: true, hasEvidence: true },
-              { time: '08:45', description: 'En reparto a domicilio' }
-            ]
-          },
-          {
-            date: getFormattedDate(1),
-            events: [
-              { time: '12:48', description: 'Recibido en sucursal de destino Puerto Varas' }
-            ]
-          },
-          {
-            date: getFormattedDate(2),
-            events: [
-              { time: '16:32', description: 'Recibido por Starken en Centro de Distribución' },
-              { time: '12:29', description: 'Solicitud de envío creada' }
-            ]
-          }
-        ],
-        evidence: null,
-        incidentEvidence: {
-          type: 'Sin moradores',
-          time: '11:30',
-          date: getFormattedDate(0),
-          driverSelection: 'Sin moradores en el domicilio de entrega',
-          photoUrl: '/evidencia-incidencia-6664.jpg'
-        }
+        activeStep: 2, // En tránsito
+        delayInfo: {
+          level: 'alto',
+          title: 'Queremos ayudarte con tu envío.',
+          line1Prefix: 'Lamentamos mucho la demora. Tu envío presenta un retraso respecto a la fecha comprometida',
+          promisedDate: getFormattedShortDate(6),
+          line2: 'Para revisar tu caso y contactarte a la brevedad, te solicitamos completar nuestro formulario.',
+          showFormButton: true,
+          formUrl: 'https://starken.cl/form-reclamo'
+        },
+        timeline: [],
+        evidence: null
       };
     }
 
@@ -1159,31 +1110,31 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                 </div>
               </div>
             ) : (
-            <div ref={statusCardRef} className={`${trackingData.hasIncident ? 'bg-amber-50/80 border-amber-200' : 'bg-primary-light border-[#009D4E]/20'} border p-4 md:p-6 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] w-full flex-1 flex flex-col justify-center items-center text-center gap-2.5 md:gap-4 order-2 md:order-1`}>
+            <div ref={statusCardRef} className={`${trackingData.hasDelay ? 'bg-amber-50/80 border-amber-200' : 'bg-primary-light border-[#009D4E]/20'} border p-4 md:p-6 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] w-full flex-1 flex flex-col justify-center items-center text-center gap-2.5 md:gap-4 order-2 md:order-1`}>
               
               {/* Top Slot: Status Message (Large & Bold) */}
-              <h2 className={`font-din text-xl md:text-2xl font-bold ${trackingData.hasIncident ? 'text-[#B45309]' : 'text-[#009D4E]'} text-center flex items-center justify-center gap-2`}>
+              <h2 className={`font-din text-xl md:text-2xl font-bold ${trackingData.hasDelay ? 'text-[#B45309]' : 'text-[#009D4E]'} text-center flex items-center justify-center gap-2`}>
                 <span>{trackingData.statusMessage}</span>
               </h2>
 
               {/* Symmetrical divider */}
-              <div className={`w-full border-b ${trackingData.hasIncident ? 'border-amber-200' : 'border-[#009D4E]/10'} my-0.5`}></div>
+              <div className={`w-full border-b ${trackingData.hasDelay ? 'border-amber-200' : 'border-[#009D4E]/10'} my-0.5`}></div>
 
               {/* Middle Slot: Freight Order Number with Copy Button */}
               <div className="flex flex-col items-center justify-center w-full">
-                <div className={`flex items-center justify-center gap-2 ${trackingData.hasIncident ? 'text-[#B45309]' : 'text-[#009D4E]'} font-nunito font-semibold text-[14px] md:text-[16px] mb-1 md:mb-2`}>
+                <div className={`flex items-center justify-center gap-2 ${trackingData.hasDelay ? 'text-[#B45309]' : 'text-[#009D4E]'} font-nunito font-semibold text-[14px] md:text-[16px] mb-1 md:mb-2`}>
                   <span>Número orden de flete N° {trackingData.ofNumber}</span>
                   <button 
                     onClick={() => handleCopyOf(trackingData.ofNumber)}
-                    className={`bg-transparent border-none p-1 ${trackingData.hasIncident ? 'text-[#B45309] hover:text-amber-800' : 'text-[#009D4E] hover:text-[#008542]'} flex items-center justify-center cursor-pointer transition-all duration-200 active:scale-90`}
+                    className={`bg-transparent border-none p-1 ${trackingData.hasDelay ? 'text-[#B45309] hover:text-amber-800' : 'text-[#009D4E] hover:text-[#008542]'} flex items-center justify-center cursor-pointer transition-all duration-200 active:scale-90`}
                     title="Copiar número de flete"
                   >
                     {copiedOf ? (
-                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className={`${trackingData.hasIncident ? 'stroke-[#D97706]' : 'stroke-[#009D4E]'} animate-[fadeIn_0.2s_ease-out]`}>
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className={`${trackingData.hasDelay ? 'stroke-[#D97706]' : 'stroke-[#009D4E]'} animate-[fadeIn_0.2s_ease-out]`}>
                         <polyline points="20 6 9 17 4 12"></polyline>
                       </svg>
                     ) : (
-                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={trackingData.hasIncident ? 'stroke-[#D97706]' : 'stroke-[#009D4E]'}>
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={trackingData.hasDelay ? 'stroke-[#D97706]' : 'stroke-[#009D4E]'}>
                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                       </svg>
@@ -1193,7 +1144,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                 
                 {/* Secondary details in #505050 */}
                 <p className="font-nunito text-[14px] md:text-[16px] text-[#505050] font-normal mb-1">
-                  Envío a <strong className={trackingData.hasIncident ? 'text-[#B45309] font-semibold' : 'text-[#009D4E] font-semibold'}>{trackingData.destination}</strong>
+                  Envío a <strong className={trackingData.hasDelay ? 'text-[#B45309] font-semibold' : 'text-[#009D4E] font-semibold'}>{trackingData.destination}</strong>
                 </p>
                 <p className="text-[14px] text-[#505050] m-0 font-medium">
                   {formatDeliveryInfo(trackingData.deliveryInfo)}
@@ -1328,19 +1279,19 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                     const isSuperado = idx < trackingData.activeStep;
                     const isActive = idx === trackingData.activeStep;
                     const isCompletedOrActive = idx <= trackingData.activeStep;
-                    const isIncidentStep = trackingData.hasIncident && idx === trackingData.activeStep;
+                    const isDelayStep = trackingData.hasDelay && idx === trackingData.activeStep;
                     
                     return (
                       <div key={idx} className={`w-full ${trackingData.isInternational ? 'md:w-[12.5%] md:px-1' : 'md:w-[14%]'} flex flex-row md:flex-col items-center text-left md:text-center gap-4 md:gap-2.5 relative`}>
                         {idx < steps.length - 1 && (
                           <div className={`absolute left-[4px] md:left-[18px] top-[10px] md:top-[18px] h-[calc(100%+28px)] md:h-[56px] w-[2px] md:hidden ${
                             idx < trackingData.activeStep 
-                              ? (trackingData.hasIncident && idx + 1 === trackingData.activeStep ? 'bg-[#D97706]' : 'bg-primary') 
+                              ? (trackingData.hasDelay && idx + 1 === trackingData.activeStep ? 'bg-[#D97706]' : 'bg-primary') 
                               : 'bg-[#eaeaea]'
                           }`} />
                         )}
                         <div className="flex justify-start md:justify-center items-center relative z-20">
-                          {isIncidentStep ? (
+                          {isDelayStep ? (
                             <div className="relative flex items-center justify-center">
                               {/* Outer pulsing ring that radiates without making the circle transparent */}
                               <span className="absolute -inset-1 rounded-full bg-amber-500/30 animate-ping"></span>
@@ -1378,16 +1329,16 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                           )}
                         </div>
                         <span className={`text-[14px] leading-[1.3] transition-colors duration-300 relative z-10 flex flex-col ${
-                          isIncidentStep
+                          isDelayStep
                             ? 'text-[#B45309] font-bold'
                             : isCompletedOrActive 
                               ? 'text-[#303030] font-semibold' 
                               : 'text-[#94A3B8] font-medium'
                         }`}>
                           <span>{step.label}</span>
-                          {isIncidentStep ? (
+                          {isDelayStep ? (
                             <span className="text-[10px] font-bold mt-0.5 md:text-center text-left text-[#D97706]">
-                              Con incidencia
+                              Con retraso
                             </span>
                           ) : step.sublabel && (
                             <span className={`text-[10px] font-bold mt-0.5 md:text-center text-left ${
@@ -1403,92 +1354,53 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                 </div>
               </div>
 
-              {/* Collapsible Detailed Timeline section wrapper (ONLY for incidents) */}
-              {trackingData.hasIncident && (
-                <div className="flex flex-col">
-                  <div className={`border-t border-[#f0f0f0] pt-4 flex flex-row justify-start items-center transition-all duration-300 ${isTimelineExpanded ? 'pb-4' : 'pb-0'}`}>
-                    <button 
-                      className="bg-transparent border-none py-2 flex items-center justify-center gap-1.5 font-nunito text-[14px] font-semibold text-[#B45309] hover:text-amber-800 cursor-pointer transition-colors duration-200"
-                      onClick={() => setIsTimelineExpanded(!isTimelineExpanded)}
-                    >
-                      <span className="relative flex h-2.5 w-2.5 mr-0.5">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#D97706]"></span>
-                      </span>
-                      <svg 
-                        className={`transition-transform duration-300 ${isTimelineExpanded ? 'rotate-180' : ''} text-[#D97706]`}
-                        viewBox="0 0 24 24" 
-                        width="18" 
-                        height="18" 
-                        stroke="currentColor" 
-                        strokeWidth="2.5" 
-                        fill="none"
-                      >
-                        <polyline points="6 9 12 15 18 9"></polyline>
-                      </svg>
-                      <span>Detalle del seguimiento (Incidencia)</span>
-                    </button>
-                  </div>
-
-                  {/* Collapsible events list container */}
-                  <div className={`transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden ${isTimelineExpanded ? 'max-h-[600px] opacity-100 translate-y-0 border-t border-[#f0f0f0] pt-4' : 'max-h-0 opacity-0 -translate-y-2'}`}>
-                    <div className="relative pl-3">
-                      <div className="flex flex-col gap-6 relative">
-                        <div className="absolute top-[38px] bottom-[10px] left-[16px] w-0.5 bg-[#eaeaea]"></div>
-                        {trackingData.timeline.map((day, dIdx) => (
-                          <div key={dIdx} className="flex flex-col gap-3 relative z-10">
-                            <p className="text-[16px] font-bold text-[#303030] m-0 pl-[48px]">{day.date}</p>
-                            
-                            <div className="flex flex-col gap-3">
-                              {day.events.map((evt, eIdx) => (
-                                <div key={eIdx} className={`flex items-center text-[16px] transition-all ${evt.isIncident ? 'text-[#B45309] font-semibold bg-amber-50/80 p-2.5 rounded-lg -ml-1 border border-amber-200' : 'text-[#505050]'}`}>
-                                  <div className="w-8 flex justify-center items-center relative">
-                                    {evt.isIncident ? (
-                                      <div className="relative flex items-center justify-center">
-                                        <span className="animate-ping absolute inline-flex h-4 w-4 rounded-full bg-amber-400 opacity-75"></span>
-                                        <span className="relative inline-flex rounded-full h-3 w-3 bg-[#D97706] border-2 border-white shadow-[0_0_8px_rgba(217,119,6,0.6)]"></span>
-                                      </div>
-                                    ) : (
-                                      <div className={`w-2 h-2 rounded-full border-2 border-white transition-all ${
-                                        dIdx === 0 && eIdx === 0 
-                                          ? 'bg-primary shadow-[0_0_0_3px_var(--primary-light)]' 
-                                          : 'bg-[#cbd5e1] shadow-[0_0_0_2px_#e2e8f0]'
-                                      }`}></div>
-                                    )}
-                                  </div>
-                                  <div className={`w-[50px] font-semibold ml-4 ${evt.isIncident ? 'text-[#B45309]' : 'text-[#303030]'}`}>{evt.time}</div>
-                                  <div className="mx-2.5 text-[#eaeaea]">|</div>
-                                  <div className={`flex-1 font-medium ${evt.isIncident ? 'text-[#B45309] font-semibold flex flex-col sm:flex-row sm:items-center justify-between gap-2.5' : ''}`}>
-                                    <div className="flex items-center gap-1.5 flex-wrap">
-                                      {evt.isIncident && (
-                                        <span className="bg-[#D97706] text-white text-[10px] font-bold px-1.5 py-0.5 rounded tracking-wide uppercase shrink-0">Incidencia</span>
-                                      )}
-                                      <span>{evt.description}</span>
-                                    </div>
-                                    {evt.hasEvidence && (
-                                      <button
-                                        onClick={() => setShowIncidentEvidenceModal(true)}
-                                        className="bg-[#D97706] hover:bg-[#B45309] text-white text-[14px] font-bold py-1.5 px-3.5 rounded-full md:rounded-[7px] flex items-center gap-1.5 transition-all shadow-sm active:scale-95 cursor-pointer shrink-0 border-none self-start sm:self-center"
-                                        title="Ver reporte y fotografía del repartidor"
-                                      >
-                                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                          <polyline points="14 2 14 8 20 8"></polyline>
-                                          <line x1="16" y1="13" x2="8" y2="13"></line>
-                                          <line x1="16" y1="17" x2="8" y2="17"></line>
-                                          <line x1="10" y1="9" x2="8" y2="9"></line>
-                                        </svg>
-                                        <span>Ver evidencia</span>
-                                      </button>
-                                    )}
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
+              {/* Delay notice card inside Seguimiento card (9991, 9992, 9993) */}
+              {trackingData.hasDelay && trackingData.delayInfo && (
+                <div className="border-t border-[#f0f0f0] pt-5 pb-2">
+                  <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-5 md:px-8 md:py-5 w-full md:min-h-[112px] flex flex-col md:flex-row md:items-center justify-between gap-5 md:gap-8 text-left box-border">
+                    <div className="flex items-start sm:items-center gap-4 md:gap-5 flex-1 min-w-0">
+                      {/* Delay icon (Clock with alert) */}
+                      <div className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-amber-100 border border-amber-200/80 text-[#D97706] flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 6v6l4 2"></path>
+                          <path d="M16 21.16a10 10 0 1 1 5-13.516"></path>
+                          <path d="M20 11.5v6"></path>
+                          <path d="M20 21.5h.01"></path>
+                        </svg>
+                      </div>
+                      <div className="flex flex-col gap-1.5 flex-1 min-w-0">
+                        <h4 className="font-din text-[16px] md:text-[18px] font-bold text-[#B45309] m-0">
+                          {trackingData.delayInfo.title}
+                        </h4>
+                        {trackingData.delayInfo.showFormButton ? (
+                          <>
+                            <p className="font-nunito text-[14px] md:text-[16px] text-[#505050] m-0 leading-snug">
+                              {trackingData.delayInfo.line1Prefix}{' '}
+                              <span className="whitespace-nowrap">({trackingData.delayInfo.promisedDate}).</span>
+                            </p>
+                            <p className="font-nunito text-[14px] md:text-[16px] text-[#505050] m-0 leading-snug">
+                              {trackingData.delayInfo.line2}
+                            </p>
+                          </>
+                        ) : (
+                          <p className="font-nunito text-[14px] md:text-[16px] text-[#505050] m-0 leading-relaxed">
+                            {trackingData.delayInfo.line1Prefix}{' '}
+                            <span className="whitespace-nowrap">({trackingData.delayInfo.promisedDate}).</span>{' '}
+                            {trackingData.delayInfo.line2}
+                          </p>
+                        )}
                       </div>
                     </div>
+                    {trackingData.delayInfo.showFormButton && (
+                      <a
+                        href={trackingData.delayInfo.formUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bg-[#009D4E] hover:bg-[#008542] active:scale-95 text-white font-nunito font-bold text-[14px] px-7 py-2.5 rounded-full md:rounded-[7px] transition-all duration-200 shadow-[0_2px_8px_rgba(0,157,78,0.25)] w-full md:w-auto flex items-center justify-center shrink-0 decoration-none cursor-pointer"
+                      >
+                        Ir al Formulario
+                      </a>
+                    )}
                   </div>
                 </div>
               )}
@@ -1550,7 +1462,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                 <div className="bg-white rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.05] p-4 md:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 min-h-[115px] md:min-h-[125px] w-full box-border hover:border-primary/30 transition-all duration-300">
                   <div className="flex items-center gap-3.5 md:gap-4 min-w-0">
                     <img 
-                      src="/icono-3d-documento.jpg" 
+                      src={iconoDocumento} 
                       alt="Boleta y detalles del envío" 
                       className="w-16 h-16 md:w-[74px] md:h-[74px] shrink-0 object-contain drop-shadow-sm select-none mix-blend-multiply"
                     />
@@ -1590,7 +1502,7 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                       if (isLoggedIn) {
                         triggerDownloadNotification();
                       } else {
-                        navigate('/login', { state: { from: location.pathname + location.search } });
+                        navigate('/login', { state: { from: location.pathname + location.search, intent: 'boleta' } });
                       }
                     }}
                     className="bg-transparent border-none flex items-center gap-1.5 text-[#009D4E] hover:text-[#008542] font-semibold text-[13px] cursor-pointer transition-colors duration-200"
@@ -1635,10 +1547,10 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
               </div>
 
               {/* Bottom Actions wrapper to match the top card padding layout */}
-              {(isLoggedIn || trackingData.paymentStatus === 'Por pagar' || trackingData.status === 'entregado') && (
+              {(isLoggedIn || (trackingData.paymentStatus === 'Por pagar' && !trackingData.hasDelay) || trackingData.status === 'entregado') && (
                 <div className="flex flex-col">
                   {/* Bottom Actions Footer: Horizontal Row */}
-                  <div className={`border-t border-[#f0f0f0] pt-4 flex ${trackingData.paymentStatus === 'Por pagar' ? 'flex-col md:flex-row items-stretch md:items-center' : 'flex-row items-center'} justify-between w-full text-[14px] font-semibold transition-all duration-300 gap-3 ${isOfEvaluationExpanded ? 'pb-4' : 'pb-0'}`}>
+                  <div className={`border-t border-[#f0f0f0] pt-4 flex ${(trackingData.paymentStatus === 'Por pagar' && !trackingData.hasDelay) ? 'flex-col md:flex-row items-stretch md:items-center' : 'flex-row items-center'} justify-between w-full text-[14px] font-semibold transition-all duration-300 gap-3 ${isOfEvaluationExpanded ? 'pb-4' : 'pb-0'}`}>
                     
                     {/* Collapsible toggle for evaluation */}
                     {isLoggedIn ? (
@@ -1665,8 +1577,8 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                       <div className="hidden md:block" />
                     )}
 
-                    {/* Ver evidencia de entrega as text link (ONLY when entregado) OR Pagar tu envío as orange button */}
-                    {trackingData.paymentStatus === 'Por pagar' ? (
+                    {/* Ver evidencia de entrega (requires login, ONLY when entregado) OR Pagar tu envío (ONLY when Por pagar & NOT delayed) */}
+                    {trackingData.paymentStatus === 'Por pagar' && !trackingData.hasDelay ? (
                       <button
                         onClick={() => handlePayment(trackingData.ofNumber)}
                         className="bg-[#FF8400] hover:bg-[#e07500] text-white py-2.5 md:py-2 px-5 rounded-full text-[14px] font-bold transition-all duration-200 shadow-md cursor-pointer w-full md:w-auto md:ml-auto flex items-center justify-center gap-1.5 active:scale-95 border-none"
@@ -1679,7 +1591,13 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                       </button>
                     ) : trackingData.status === 'entregado' ? (
                       <button 
-                        onClick={() => setShowEvidenceModal(true)}
+                        onClick={() => {
+                          if (isLoggedIn) {
+                            setShowEvidenceModal(true);
+                          } else {
+                            navigate('/login', { state: { from: location.pathname + location.search, intent: 'evidence' } });
+                          }
+                        }}
                         className="bg-transparent border-none py-1 flex items-start gap-1.5 cursor-pointer text-[#009D4E] hover:text-[#008542] text-[14px] font-semibold text-right justify-end ml-auto"
                       >
                         <span className="leading-[1.2] text-right">Ver evidencia de entrega</span>
@@ -1733,8 +1651,8 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
         )}
       </div>
 
-      {/* Signature/Photo Evidence Modal */}
-      {showEvidenceModal && trackingData.evidence && (
+      {/* Photo Evidence Modal (Requires logged-in user) */}
+      {showEvidenceModal && isLoggedIn && trackingData?.evidence && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-[10000] flex items-center justify-center animate-[fadeIn_0.2s_ease-out]" onClick={() => setShowEvidenceModal(false)}>
           <div className="bg-white w-[90%] max-w-[420px] rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.15)] overflow-hidden animate-[slideUp_0.3s_cubic-bezier(0.16,1,0.3,1)] border border-black/5" onClick={(e) => e.stopPropagation()}>
             <div className="py-4 px-5 bg-[#f9fafb] border-b-[1.5px] border-[#f3f4f6] flex justify-between items-center">
@@ -1761,92 +1679,6 @@ const Seguimiento = ({ isInsideDashboard = false, initialOf = '' }) => {
                 <img src={trackingData.evidence.photoUrl} alt="Foto del paquete entregado" className="w-full h-40 object-cover rounded-md border border-[#e5e7eb]" />
               </div>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Driver Ground Visit Incident Evidence Modal (6662 & 6664) */}
-      {showIncidentEvidenceModal && trackingData?.incidentEvidence && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-[10000] flex items-center justify-center animate-[fadeIn_0.2s_ease-out]" onClick={() => setShowIncidentEvidenceModal(false)}>
-          <div className="bg-white w-[92%] max-w-[440px] md:max-w-[520px] rounded-2xl shadow-[0_20px_40px_rgba(0,0,0,0.15)] overflow-hidden animate-[slideUp_0.3s_cubic-bezier(0.16,1,0.3,1)] border border-black/5" onClick={(e) => e.stopPropagation()}>
-            
-            {/* Header Title bar (White background) */}
-            <div className="pt-5 pb-3 px-6 bg-white flex justify-between items-center">
-              <h3 className="m-0 font-din text-[18px] font-bold text-[#303030]">Evidencia de Visita en Terreno</h3>
-              <button 
-                className="bg-transparent border-none text-[#94A3B8] hover:text-[#303030] text-2xl font-bold cursor-pointer transition-transform duration-200 hover:scale-115 flex items-center justify-center p-0 leading-none" 
-                onClick={() => setShowIncidentEvidenceModal(false)}
-              >
-                ×
-              </button>
-            </div>
-            {/* Padded Horizontal Separator */}
-            <div className="mx-6 border-b border-[#f0f0f0]"></div>
-
-            {/* Modal Body */}
-            <div className="p-5 sm:p-6 flex flex-col gap-4 text-[14px] md:text-[16px]">
-              
-              {/* Photo Container */}
-              <div className="relative rounded-xl overflow-hidden border border-[#e5e7eb] shadow-[0_2px_10px_rgba(0,0,0,0.06)] bg-slate-100">
-                <img 
-                  src={trackingData.incidentEvidence.photoUrl} 
-                  alt="Registro fotográfico del domicilio" 
-                  className="w-full h-48 sm:h-52 object-cover block"
-                />
-              </div>
-
-              {/* Data Summary Grid with Address included */}
-              <div className="flex flex-col gap-2.5 bg-[#fafafa] rounded-xl p-3.5 border border-[#eaeaea]">
-                <div className="flex justify-between items-center text-[14px] md:text-[16px] gap-2">
-                  <span className="text-[#505050] font-medium">Motivo informado:</span>
-                  <span className="bg-amber-100 text-[#B45309] font-bold px-2.5 py-0.5 rounded-full text-[14px] shrink-0">
-                    {trackingData.incidentEvidence.type}
-                  </span>
-                </div>
-                <div className="flex justify-between items-start text-[14px] md:text-[16px] gap-3">
-                  <span className="text-[#505050] font-medium shrink-0">Dirección:</span>
-                  <span className="text-[#303030] font-semibold text-right">
-                    {renderDeliveryAddress(trackingData.deliveryAddress)}
-                  </span>
-                </div>
-                <div className="flex justify-between items-start text-[14px] md:text-[16px] gap-3">
-                  <span className="text-[#505050] font-medium shrink-0">Fecha y hora de visita:</span>
-                  <span className="text-[#303030] font-semibold text-right">{trackingData.incidentEvidence.date} - {trackingData.incidentEvidence.time} hrs</span>
-                </div>
-              </div>
-
-              {/* Driver Indication Card (Selected option from driver app) */}
-              <div className="bg-[#FAF8F5] border border-[#EADBCC] rounded-xl p-3.5 flex flex-col gap-2.5">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-1.5 text-[14px] md:text-[16px] font-bold text-[#303030]">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#D97706" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-                      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                      <circle cx="8.5" cy="7" r="4"></circle>
-                      <polyline points="17 11 19 13 23 9"></polyline>
-                    </svg>
-                    <span>Indicación del repartidor</span>
-                  </div>
-                  <span className="text-[14px] font-semibold text-[#505050] bg-white border border-[#E7E5E4] px-2.5 py-0.5 rounded-md shrink-0">
-                    Opción preseleccionada
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-[14px] md:text-[16px] font-semibold text-[#303030] shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                  <span className="w-2 h-2 rounded-full bg-[#029E47] shrink-0"></span>
-                  <span>{trackingData.incidentEvidence.driverSelection || trackingData.incidentEvidence.driverComment || trackingData.incidentEvidence.type}</span>
-                </div>
-              </div>
-
-              {/* Close Button */}
-              <div className="flex justify-end mt-1">
-                <button
-                  className="w-full bg-[#029E47] hover:bg-[#017836] text-white py-2.5 px-6 rounded-full md:rounded-[7px] text-[14px] font-bold transition-all duration-200 cursor-pointer border-none shadow-sm active:scale-98 text-center"
-                  onClick={() => setShowIncidentEvidenceModal(false)}
-                >
-                  Cerrar
-                </button>
-              </div>
-            </div>
-
           </div>
         </div>
       )}

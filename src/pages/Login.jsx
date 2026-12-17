@@ -51,7 +51,12 @@ const Login = () => {
         if (location.state?.from) {
           localStorage.setItem('isLoggedIn', 'true');
           localStorage.setItem('userRole', 'Empresas');
-          navigate(location.state.from, { state: { openBoleta: true } });
+          const returnState = location.state.intent === 'evidence'
+            ? { openEvidence: true }
+            : location.state.intent === 'boleta'
+              ? { openBoleta: true }
+              : {};
+          navigate(location.state.from, { state: returnState });
         } else if (location.state?.fromCotizar) {
           localStorage.setItem('isLoggedIn', 'true');
           localStorage.setItem('userRole', 'Empresas');
@@ -89,7 +94,12 @@ const Login = () => {
           if (location.state?.from) {
             localStorage.setItem('isLoggedIn', 'true');
             localStorage.setItem('userRole', 'Persona Natural');
-            navigate(location.state.from, { state: { openBoleta: true } });
+            const returnState = location.state.intent === 'evidence'
+              ? { openEvidence: true }
+              : location.state.intent === 'boleta'
+                ? { openBoleta: true }
+                : {};
+            navigate(location.state.from, { state: returnState });
           } else if (location.state?.fromCotizar) {
             localStorage.setItem('isLoggedIn', 'true');
             localStorage.setItem('userRole', 'Persona Natural');
